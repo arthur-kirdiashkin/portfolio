@@ -1,6 +1,6 @@
 ---
 import { ThemeToggle } from "#features/theme-toggle";
-import { Container } from "#shared/ui";
+import { Container, Logo } from "#shared/ui";
 
 const NAV_LINKS = [
   { href: "#projects", label: "Проекты" },
@@ -13,8 +13,8 @@ const NAV_LINKS = [
 <header class="header">
   <Container>
     <div class="inner">
-      <a href="/" class="logo">
-        dev.portfolio
+      <a href="/" class="logo-link" aria-label="На главную">
+        <Logo size={38} />
       </a>
 
       <nav class="desktop-nav" aria-label="Основная навигация">
@@ -194,6 +194,12 @@ const NAV_LINKS = [
     font-family: var(--font-mono);
     font-weight: 700;
     font-size: 1.05rem;
+  }
+
+  .logo-link {
+    display: inline-flex;
+    align-items: center;
+    line-height: 0;
   }
 
   .desktop-nav {

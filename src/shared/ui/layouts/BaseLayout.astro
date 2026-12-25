@@ -20,9 +20,13 @@ const { title, description = "Портфолио Web & Mobile разработч
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
+    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Portfolio" />
+    <link rel="manifest" href="/site.webmanifest" />
     <title>{title}</title>
-
-    <!-- Выполняется синхронно до рендера, исключает вспышку неверной темы -->
     <script is:inline>
       (() => {
         const STORAGE_KEY = "portfolio-theme";
@@ -41,10 +45,8 @@ const { title, description = "Портфолио Web & Mobile разработч
 
         applyTheme();
 
-        // Сохраняем тему при переходах через Astro ClientRouter
         document.addEventListener("astro:after-swap", applyTheme);
 
-        // Если пользователь не задавал тему вручную — реагируем на смену системной
         window
           .matchMedia("(prefers-color-scheme: dark)")
           .addEventListener("change", (e) => {

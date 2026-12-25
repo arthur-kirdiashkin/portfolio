@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
+  <style>
+    .bg { fill: #121620; stroke: #334155; }
+    .slash { stroke: #2dd4bf; }
+    @media (prefers-color-scheme: light) {
+      .bg { fill: #ffffff; stroke: #cbd5e1; }
+      .slash { stroke: #0d9488; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="g" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="52%" stop-color="#6366f1" />
+      <stop offset="100%" stop-color="#a78bfa" />
+    </linearGradient>
+  </defs>
+  <rect class="bg" x="1.5" y="1.5" width="37" height="37" rx="10.5" stroke-width="1.5" />
+  <path d="M15.5 14.5L10 20L15.5 25.5" stroke="url(#g)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24.5 14.5L30 20L24.5 25.5" stroke="url(#g)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+  <path class="slash" d="M22 13L18 27" stroke-width="2.5" stroke-linecap="round" />
+</svg>

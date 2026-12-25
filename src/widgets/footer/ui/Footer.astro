@@ -1,5 +1,5 @@
 ---
-import { Container } from "#shared/ui";
+import { Container, Logo } from "#shared/ui";
 
 const currentYear = new Date().getFullYear();
 ---
@@ -8,7 +8,9 @@ const currentYear = new Date().getFullYear();
   <Container>
     <div class="inner">
       <p class="copy">
-        <span class="brand">dev.portfolio</span>
+        <a href="#top" class="brand-link" aria-label="Наверх">
+          <Logo size={28} />
+        </a>
         <span aria-hidden="true">•</span>
         <span>{currentYear}</span>
       </p>
@@ -56,9 +58,10 @@ const currentYear = new Date().getFullYear();
     font-size: 0.82rem;
   }
 
-  .brand {
-    color: var(--text);
-    font-weight: 600;
+  .brand-link {
+    display: inline-flex;
+    align-items: center;
+    line-height: 0;
   }
 
   .nav {

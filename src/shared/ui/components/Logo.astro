@@ -1,0 +1,219 @@
+---
+interface Props {
+  size?: number;
+}
+
+const { size = 38 } = Astro.props;
+const uid = Math.random().toString(36).slice(2, 8);
+const strokeGradId = `logo-stroke-${uid}`;
+const bgGradId = `logo-bg-${uid}`;
+---
+
+<span class="logo-mark" data-logo-mark style={`--logo-size: ${size}px;`}>
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 40 40"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <defs>
+      <linearGradient
+        id={strokeGradId}
+        x1="4"
+        y1="4"
+        x2="36"
+        y2="36"
+        gradientUnits="userSpaceOnUse"
+      >
+        <stop offset="0%" style="stop-color: var(--accent);" />
+        <stop offset="52%" style="stop-color: var(--accent-indigo);" />
+        <stop offset="100%" style="stop-color: var(--accent-secondary);" />
+      </linearGradient>
+
+      <radialGradient
+        id={bgGradId}
+        cx="0"
+        cy="0"
+        r="1"
+        gradientUnits="userSpaceOnUse"
+        gradientTransform="translate(10 8) rotate(45) scale(36)"
+      >
+        <stop
+          offset="0%"
+          style="stop-color: var(--accent); stop-opacity: 0.22;"
+        />
+        <stop
+          offset="55%"
+          style="stop-color: var(--accent-secondary); stop-opacity: 0.1;"
+        />
+        <stop
+          offset="100%"
+          style="stop-color: var(--accent-teal); stop-opacity: 0;"
+        />
+      </radialGradient>
+    </defs>
+
+    <rect
+      x="1.5"
+      y="1.5"
+      width="37"
+      height="37"
+      rx="10.5"
+      class="logo-surface"
+    />
+
+    <rect
+      x="1.5"
+      y="1.5"
+      width="37"
+      height="37"
+      rx="10.5"
+      fill={`url(#${bgGradId})`}
+      class="logo-glow"
+    />
+
+    <rect
+      x="1.5"
+      y="1.5"
+      width="37"
+      height="37"
+      rx="10.5"
+      stroke={`url(#${strokeGradId})`}
+      stroke-width="1.35"
+      class="logo-border-accent"
+    />
+
+    <path
+      d="M15.5 14.5L10 20L15.5 25.5"
+      stroke={`url(#${strokeGradId})`}
+      stroke-width="2.4"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class="glyph-part"
+      data-logo-left
+    />
+    <path
+      d="M24.5 14.5L30 20L24.5 25.5"
+      stroke={`url(#${strokeGradId})`}
+      stroke-width="2.4"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class="glyph-part"
+      data-logo-right
+    />
+
+    <path
+      d="M22 13L18 27"
+      class="glyph-part logo-slash"
+      stroke-width="2.3"
+      stroke-linecap="round"
+      data-logo-slash
+    />
+  </svg>
+</span>
+
+<script>
+  import { animate, hover, press } from "motion";
+
+  const SPRING = { type: "spring" as const, stiffness: 380, damping: 22 };
+  const SPRING_PRESS = { type: "spring" as const, stiffness: 520, damping: 28 };
+
+  function initLogoMarks() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    document.querySelectorAll<HTMLElement>("[data-logo-mark]").forEach((el) => {
+      if (el.dataset.logoBound === "true") return;
+      el.dataset.logoBound = "true";
+
+      const left = el.querySelector<SVGPathElement>("[data-logo-left]");
+      const right = el.querySelector<SVGPathElement>("[data-logo-right]");
+      const slash = el.querySelector<SVGPathElement>("[data-logo-slash]");
+
+      const target = el.closest("a") ?? el;
+
+      hover(target, () => {
+        el.classList.add("is-hovered");
+        if (left) animate(left, { x: -1.8 }, SPRING);
+        if (right) animate(right, { x: 1.8 }, SPRING);
+        if (slash) animate(slash, { rotate: -8, scale: 1.06 }, SPRING);
+
+        return () => {
+          el.classList.remove("is-hovered");
+          if (left) animate(left, { x: 0 }, SPRING);
+          if (right) animate(right, { x: 0 }, SPRING);
+          if (slash) animate(slash, { rotate: 0, scale: 1 }, SPRING);
+        };
+      });
+
+      press(target, () => {
+        animate(el, { scale: 0.94 }, SPRING_PRESS);
+        return () => {
+          animate(el, { scale: 1 }, SPRING_PRESS);
+        };
+      });
+    });
+  }
+
+  document.addEventListener("astro:page-load", initLogoMarks);
+</script>
+
+<style>
+  .logo-mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--logo-size);
+    height: var(--logo-size);
+    border-radius: 11px;
+    will-change: transform;
+    transition: box-shadow 0.25s ease;
+  }
+
+  .logo-mark svg {
+    display: block;
+  }
+
+  .logo-mark.is-hovered {
+    box-shadow: 0 0 22px -6px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+
+  .logo-surface {
+    fill: var(--bg-elevated);
+    stroke: var(--border-strong);
+    stroke-width: 1.25;
+    transition:
+      fill 0.25s ease,
+      stroke 0.25s ease;
+  }
+
+  .logo-glow {
+    opacity: 0.55;
+    transition: opacity 0.28s ease;
+  }
+
+  .logo-border-accent {
+    opacity: 0;
+    transition: opacity 0.28s ease;
+  }
+
+  .logo-mark.is-hovered .logo-glow {
+    opacity: 1;
+  }
+
+  .logo-mark.is-hovered .logo-border-accent {
+    opacity: 1;
+  }
+
+  .glyph-part {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .logo-slash {
+    stroke: var(--accent-teal);
+    transition: stroke 0.25s ease;
+  }
+</style>

@@ -1,14 +1,12 @@
 ---
 import { BaseLayout, Container } from "#shared/ui";
+import { DevelopersDeck } from "#entities/developer";
 import { Header } from "#widgets/header";
 import { ProjectShowcase } from "#widgets/project-showcase";
 import { TechStackSection } from "#widgets/tech-stack";
 import { AboutSection } from "#widgets/about-section";
 import { ContactsSection } from "#widgets/contacts-section";
 import { Footer } from "#widgets/footer";
-
-// Положите фото в public/avatar.jpg и укажите "/avatar.jpg"
-const avatarSrc = "";
 ---
 
 <BaseLayout title="Web & Mobile Developer — Портфолио">
@@ -21,7 +19,7 @@ const avatarSrc = "";
           <div class="hero-copy">
             <p class="eyebrow" data-reveal>
               <span class="dot" aria-hidden="true"></span>
-              Web &amp; Mobile Developer
+              Web &amp; Mobile Developers
             </p>
             <h1 class="headline" data-reveal data-reveal-delay="0.08">
               Создаем быстрые веб-интерфейсы и нативные мобильные приложения
@@ -40,29 +38,7 @@ const avatarSrc = "";
             </div>
           </div>
 
-          <div class="hero-visual" data-reveal data-reveal-delay="0.14">
-            <div class="photo-glow" aria-hidden="true"></div>
-            <div class="photo-frame">
-              {avatarSrc ? (
-                <img
-                  src={avatarSrc}
-                  alt="Фотография разработчика"
-                  class="hero-photo"
-                  width="420"
-                  height="500"
-                  loading="eager"
-                  decoding="async"
-                />
-              ) : (
-                <div class="photo-placeholder">
-                  <span>public/avatar.jpg</span>
-                  <small>4:5 · портрет</small>
-                </div>
-              )}
-              <div class="photo-tint" aria-hidden="true"></div>
-              <div class="photo-vignette" aria-hidden="true"></div>
-            </div>
-          </div>
+          <DevelopersDeck />
         </div>
       </Container>
     </section>
@@ -84,7 +60,7 @@ const avatarSrc = "";
   .hero-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: clamp(2rem, 5vw, 3.5rem);
+    gap: clamp(2.25rem, 5vw, 3.5rem);
     align-items: center;
   }
 
@@ -165,139 +141,9 @@ const avatarSrc = "";
     background: var(--surface-hover);
   }
 
-  .hero-visual {
-    position: relative;
-    width: min(100%, 340px);
-    margin-inline: auto;
-  }
-
-  .photo-glow {
-    position: absolute;
-    inset: -14px;
-    border-radius: 28px;
-    background: radial-gradient(
-      circle at 25% 20%,
-      color-mix(in srgb, var(--accent) 32%, transparent),
-      color-mix(in srgb, var(--accent-secondary) 24%, transparent) 55%,
-      transparent 78%
-    );
-    filter: blur(26px);
-    opacity: 0.75;
-    pointer-events: none;
-  }
-
-  .photo-frame {
-    position: relative;
-    aspect-ratio: 4 / 5;
-    border-radius: 22px;
-    overflow: hidden;
-    border: 1px solid var(--border-strong);
-    background: var(--bg-elevated);
-    box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.45);
-  }
-
-  .hero-photo {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center top;
-    filter: contrast(1.06) saturate(0.84) brightness(0.92);
-    transition: filter 0.4s ease;
-  }
-
-  :global(:root[data-theme="light"]) .hero-photo {
-    filter: contrast(1.03) saturate(0.95) brightness(1.02);
-  }
-
-  @media (hover: hover) {
-    .photo-frame:hover .hero-photo {
-      filter: contrast(1.04) saturate(1.02) brightness(1);
-    }
-
-    .photo-frame:hover .photo-tint {
-      opacity: 0.08;
-    }
-  }
-
-  .photo-tint {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(
-      145deg,
-      rgba(56, 189, 248, 0.28),
-      rgba(99, 102, 241, 0.22) 55%,
-      rgba(167, 139, 250, 0.26)
-    );
-    mix-blend-mode: soft-light;
-    opacity: 0.55;
-    transition: opacity 0.4s ease;
-  }
-
-  :global(:root[data-theme="light"]) .photo-tint {
-    opacity: 0.22;
-  }
-
-  .photo-vignette {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(
-      180deg,
-      transparent 58%,
-      color-mix(in srgb, var(--bg) 62%, transparent) 100%
-    );
-  }
-
-  :global(:root[data-theme="light"]) .photo-vignette {
-    background: linear-gradient(
-      180deg,
-      transparent 68%,
-      rgba(15, 23, 42, 0.14) 100%
-    );
-  }
-
-  .photo-placeholder {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.35rem;
-    padding: 1.5rem;
-    text-align: center;
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    background:
-      radial-gradient(
-        circle at 30% 25%,
-        rgba(56, 189, 248, 0.16),
-        transparent 50%
-      ),
-      radial-gradient(
-        circle at 75% 75%,
-        rgba(167, 139, 250, 0.16),
-        transparent 50%
-      ),
-      var(--bg-elevated);
-  }
-
-  .photo-placeholder small {
-    font-size: 0.74rem;
-    opacity: 0.75;
-  }
-
   @media (min-width: 880px) {
     .hero-grid {
-      grid-template-columns: 1.2fr 0.8fr;
-    }
-
-    .hero-visual {
-      width: min(100%, 380px);
-      margin-inline: 0;
-      justify-self: end;
+      grid-template-columns: 1.05fr 0.95fr;
     }
   }
 </style>

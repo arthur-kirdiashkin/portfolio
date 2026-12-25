@@ -1,0 +1,393 @@
+---
+import { Image } from "astro:assets";
+import { DEVELOPERS } from "../model/developers";
+import type { Developer } from "../model/types";
+
+interface Props {
+  developers?: Developer[];
+}
+
+const { developers = DEVELOPERS } = Astro.props;
+---
+
+<div class="hero-visual">
+  <div class="photo-glow" aria-hidden="true"></div>
+
+  <div class="duo-deck" data-duo-deck>
+    {developers.map((dev, index) => (
+      <div
+        class:list={["card-slot", index === 1 && "is-offset"]}
+        data-reveal
+        data-reveal-delay={String(0.12 + index * 0.1)}
+      >
+        <figure
+          class="dev-card"
+          data-dev-card
+          data-tone={dev.tone}
+          data-index={index}
+          tabindex="0"
+        >
+          <div class="photo-frame">
+            {dev.avatar ? (
+              <Image
+                src={dev.avatar}
+                alt={`${dev.name} — ${dev.role}`}
+                widths={[320, 480, 720]}
+                sizes="(min-width: 880px) 240px, 46vw"
+                format="webp"
+                quality={82}
+                loading="eager"
+                decoding="async"
+                class="hero-photo"
+              />
+            ) : (
+              <div class="photo-placeholder">
+                <span>{dev.placeholder}</span>
+                <small>3:4 · портрет</small>
+              </div>
+            )}
+
+            <div class="photo-tint" aria-hidden="true"></div>
+            <div class="photo-vignette" aria-hidden="true"></div>
+
+            <figcaption class="dev-caption">
+              <span class="dev-name">{dev.name}</span>
+              <span class="dev-role">
+                <span class="role-dot" aria-hidden="true"></span>
+                {dev.role}
+              </span>
+            </figcaption>
+          </div>
+        </figure>
+      </div>
+    ))}
+  </div>
+</div>
+
+<script>
+  function initDuoDeck() {
+    document
+      .querySelectorAll<HTMLElement>("[data-duo-deck]")
+      .forEach((deck) => {
+        if (deck.dataset.bound === "true") return;
+        deck.dataset.bound = "true";
+
+        const cards = Array.from(
+          deck.querySelectorAll<HTMLElement>("[data-dev-card]"),
+        );
+        let lastPointerType = "mouse";
+
+        cards.forEach((card) => {
+          card.addEventListener("pointerdown", (e) => {
+            lastPointerType = e.pointerType;
+          });
+
+          card.addEventListener("click", (e) => {
+            if (lastPointerType === "mouse") return;
+            e.stopPropagation();
+
+            const wasActive = card.classList.contains("is-active");
+            cards.forEach((c) => c.classList.remove("is-active"));
+            if (!wasActive) card.classList.add("is-active");
+          });
+        });
+
+        document.addEventListener("click", (e) => {
+          const target = e.target as HTMLElement;
+          if (!target.closest("[data-duo-deck]")) {
+            cards.forEach((c) => c.classList.remove("is-active"));
+          }
+        });
+      });
+  }
+
+  document.addEventListener("astro:page-load", initDuoDeck);
+</script>
+
+<style>
+  .hero-visual {
+    position: relative;
+    width: min(100%, 440px);
+    margin-inline: auto;
+    padding-bottom: 1.5rem;
+  }
+
+  .photo-glow {
+    position: absolute;
+    inset: -12px;
+    border-radius: 32px;
+    background:
+      radial-gradient(
+        circle at 22% 24%,
+        color-mix(in srgb, var(--accent) 30%, transparent),
+        transparent 52%
+      ),
+      radial-gradient(
+        circle at 80% 72%,
+        color-mix(in srgb, var(--accent-secondary) 28%, transparent),
+        transparent 54%
+      );
+    filter: blur(28px);
+    opacity: 0.78;
+    pointer-events: none;
+  }
+
+  .duo-deck {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.75rem, 2.5vw, 1.15rem);
+    align-items: start;
+  }
+
+  .card-slot.is-offset {
+    margin-top: clamp(1.25rem, 3.5vw, 2.25rem);
+  }
+
+  .dev-card {
+    position: relative;
+    z-index: 1;
+    border-radius: 20px;
+    outline: none;
+    cursor: pointer;
+    transform-origin: center center;
+    will-change: transform, opacity;
+    transition:
+      transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.32s ease,
+      filter 0.32s ease;
+  }
+
+  .dev-card[data-tone="sky"] {
+    --card-accent: var(--accent);
+  }
+
+  .dev-card[data-tone="violet"] {
+    --card-accent: var(--accent-secondary);
+  }
+
+  .dev-card[data-index="0"] {
+    transform: rotate(-2deg);
+  }
+
+  .dev-card[data-index="1"] {
+    transform: rotate(2deg);
+  }
+
+  .photo-frame {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    box-shadow: 0 22px 44px -22px rgba(0, 0, 0, 0.45);
+    transition:
+      border-color 0.3s ease,
+      box-shadow 0.35s ease;
+  }
+
+  .hero-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    filter: contrast(1.06) saturate(0.84) brightness(0.92);
+    transition:
+      filter 0.4s ease,
+      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  :global(:root[data-theme="light"]) .hero-photo {
+    filter: contrast(1.03) saturate(0.95) brightness(1.02);
+  }
+
+  .photo-tint {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      145deg,
+      rgba(56, 189, 248, 0.28),
+      rgba(99, 102, 241, 0.22) 55%,
+      rgba(167, 139, 250, 0.26)
+    );
+    mix-blend-mode: soft-light;
+    opacity: 0.55;
+    transition: opacity 0.4s ease;
+  }
+
+  :global(:root[data-theme="light"]) .photo-tint {
+    opacity: 0.22;
+  }
+
+  .photo-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      transparent 48%,
+      color-mix(in srgb, var(--bg) 72%, transparent) 100%
+    );
+  }
+
+  :global(:root[data-theme="light"]) .photo-vignette {
+    background: linear-gradient(
+      180deg,
+      transparent 60%,
+      rgba(15, 23, 42, 0.16) 100%
+    );
+  }
+
+  .dev-caption {
+    position: absolute;
+    left: 0.6rem;
+    right: 0.6rem;
+    bottom: 0.6rem;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+    padding: 0.5rem 0.65rem;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--header-bg);
+    backdrop-filter: blur(10px);
+    transition:
+      border-color 0.3s ease,
+      background-color 0.3s ease;
+  }
+
+  .dev-name {
+    font-family: var(--font-display);
+    font-size: clamp(0.8rem, 2vw, 0.92rem);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--text);
+  }
+
+  .dev-role {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: clamp(0.64rem, 1.5vw, 0.72rem);
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .role-dot {
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--card-accent);
+    box-shadow: 0 0 8px var(--card-accent);
+  }
+
+  .dev-card.is-active,
+  .dev-card:focus-visible {
+    z-index: 3;
+    transform: rotate(0deg) scale(1.03);
+  }
+
+  .dev-card.is-active .photo-frame,
+  .dev-card:focus-visible .photo-frame {
+    border-color: color-mix(in srgb, var(--card-accent) 62%, transparent);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--card-accent) 26%, transparent),
+      0 20px 44px -18px color-mix(in srgb, var(--card-accent) 45%, transparent);
+  }
+
+  .dev-card.is-active .hero-photo,
+  .dev-card:focus-visible .hero-photo {
+    filter: contrast(1.04) saturate(1.02) brightness(1);
+    transform: scale(1.03);
+  }
+
+  .dev-card.is-active .photo-tint,
+  .dev-card:focus-visible .photo-tint {
+    opacity: 0.08;
+  }
+
+  .dev-card.is-active .dev-caption,
+  .dev-card:focus-visible .dev-caption {
+    border-color: color-mix(in srgb, var(--card-accent) 42%, var(--border));
+  }
+
+  .duo-deck:has(.dev-card.is-active) .dev-card:not(.is-active) {
+    opacity: 0.72;
+    transform: scale(0.96);
+  }
+
+  @media (hover: hover) {
+    .dev-card:hover {
+      z-index: 3;
+      transform: rotate(0deg) scale(1.03);
+    }
+
+    .dev-card:hover .photo-frame {
+      border-color: color-mix(in srgb, var(--card-accent) 62%, transparent);
+      box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--card-accent) 26%, transparent),
+        0 20px 44px -18px
+          color-mix(in srgb, var(--card-accent) 45%, transparent);
+    }
+
+    .dev-card:hover .hero-photo {
+      filter: contrast(1.04) saturate(1.02) brightness(1);
+      transform: scale(1.03);
+    }
+
+    .dev-card:hover .photo-tint {
+      opacity: 0.08;
+    }
+
+    .dev-card:hover .dev-caption {
+      border-color: color-mix(in srgb, var(--card-accent) 42%, var(--border));
+    }
+
+    .duo-deck:has(.dev-card:hover) .dev-card:not(:hover) {
+      opacity: 0.72;
+      transform: scale(0.96);
+    }
+  }
+
+  .photo-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 1rem 1rem 3.5rem;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    background:
+      radial-gradient(
+        circle at 30% 25%,
+        color-mix(in srgb, var(--card-accent) 18%, transparent),
+        transparent 55%
+      ),
+      var(--bg-elevated);
+  }
+
+  .photo-placeholder small {
+    font-size: 0.7rem;
+    opacity: 0.75;
+  }
+
+  @media (min-width: 880px) {
+    .hero-visual {
+      width: min(100%, 480px);
+      margin-inline: 0;
+      justify-self: end;
+    }
+  }
+</style>
