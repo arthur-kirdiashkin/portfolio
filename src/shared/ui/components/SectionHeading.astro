@@ -1,0 +1,85 @@
+---
+interface Props {
+  label: string;
+  title: string;
+  tone?: "sky" | "violet" | "teal";
+}
+
+const { label, title, tone = "sky" } = Astro.props;
+---
+
+<div class="section-heading" data-tone={tone} data-reveal>
+  <div class="eyebrow-row">
+    <span class="pill">
+      <span class="pill-dot" aria-hidden="true"></span>
+      {label}
+    </span>
+    <span class="hairline" aria-hidden="true"></span>
+  </div>
+  <h2>{title}</h2>
+</div>
+
+<style>
+  .section-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .eyebrow-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.28rem 0.72rem;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    border: 1px solid var(--pill-border);
+    background: var(--pill-bg);
+    color: var(--pill-text);
+  }
+
+  .pill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--pill-dot);
+    box-shadow: 0 0 8px var(--pill-dot);
+  }
+
+  .hairline {
+    width: 48px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--pill-dot), transparent);
+    opacity: 0.65;
+  }
+
+  .section-heading[data-tone="sky"] {
+    --pill-bg: var(--badge-web-bg);
+    --pill-border: var(--badge-web-border);
+    --pill-text: var(--badge-web-text);
+    --pill-dot: var(--accent);
+  }
+
+  .section-heading[data-tone="violet"] {
+    --pill-bg: var(--badge-mobile-bg);
+    --pill-border: var(--badge-mobile-border);
+    --pill-text: var(--badge-mobile-text);
+    --pill-dot: var(--accent-secondary);
+  }
+
+  .section-heading[data-tone="teal"] {
+    --pill-bg: var(--badge-teal-bg);
+    --pill-border: var(--badge-teal-border);
+    --pill-text: var(--badge-teal-text);
+    --pill-dot: var(--accent-teal);
+  }
+</style>

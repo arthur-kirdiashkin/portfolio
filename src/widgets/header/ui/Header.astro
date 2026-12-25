@@ -1,0 +1,304 @@
+---
+import { ThemeToggle } from "#features/theme-toggle";
+import { Container } from "#shared/ui";
+
+const NAV_LINKS = [
+  { href: "#projects", label: "Проекты" },
+  { href: "#stack", label: "Технологии" },
+  { href: "#about", label: "О себе" },
+  { href: "#contacts", label: "Контакты" },
+];
+---
+
+<header class="header">
+  <Container>
+    <div class="inner">
+      <a href="/" class="logo">
+        dev.portfolio
+      </a>
+
+      <nav class="desktop-nav" aria-label="Основная навигация">
+        {NAV_LINKS.map((link) => (
+          <a href={link.href} data-motion-link>
+            {link.label}
+          </a>
+        ))}
+      </nav>
+
+      <div class="header-actions">
+        <ThemeToggle />
+
+        <button
+          type="button"
+          class="burger"
+          aria-label="Открыть меню"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+          data-burger
+          data-motion-btn
+        >
+          ☰
+        </button>
+      </div>
+    </div>
+  </Container>
+</header>
+
+<div class="mobile-layer" data-mobile-layer hidden>
+  <div class="backdrop" data-nav-backdrop></div>
+
+  <nav
+    id="mobile-drawer"
+    class="mobile-drawer"
+    aria-label="Мобильная навигация"
+    data-mobile-drawer
+  >
+    <div class="drawer-header">
+      <span class="logo">Навигация</span>
+      <button
+        type="button"
+        class="close-btn"
+        aria-label="Закрыть меню"
+        data-nav-close
+        data-motion-btn
+      >
+        ✕
+      </button>
+    </div>
+
+    <div class="drawer-links">
+      {NAV_LINKS.map((link) => (
+        <a href={link.href} data-drawer-link>
+          {link.label}
+        </a>
+      ))}
+    </div>
+  </nav>
+</div>
+
+<script>
+  import { animate } from "motion";
+
+  function initHeader() {
+    const burger = document.querySelector<HTMLButtonElement>("[data-burger]");
+    const layer = document.querySelector<HTMLElement>("[data-mobile-layer]");
+    const backdrop = document.querySelector<HTMLElement>("[data-nav-backdrop]");
+    const drawer = document.querySelector<HTMLElement>("[data-mobile-drawer]");
+    const closeBtn =
+      document.querySelector<HTMLButtonElement>("[data-nav-close]");
+
+    if (
+      !burger ||
+      !layer ||
+      !backdrop ||
+      !drawer ||
+      burger.dataset.bound === "true"
+    )
+      return;
+    burger.dataset.bound = "true";
+
+    let isOpen = false;
+    let isAnimating = false;
+
+    const openMenu = async () => {
+      if (isOpen || isAnimating) return;
+      isAnimating = true;
+      isOpen = true;
+
+      layer.hidden = false;
+      document.body.style.overflow = "hidden";
+      burger.setAttribute("aria-expanded", "true");
+
+      await Promise.all([
+        animate(backdrop, { opacity: [0, 1] }, { duration: 0.25 }),
+        animate(
+          drawer,
+          {
+            opacity: [0, 1],
+            transform: ["translateX(100%)", "translateX(0%)"],
+          },
+          { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
+        ),
+      ]);
+
+      isAnimating = false;
+    };
+
+    const closeMenu = async () => {
+      if (!isOpen || isAnimating) return;
+      isAnimating = true;
+
+      burger.setAttribute("aria-expanded", "false");
+
+      await Promise.all([
+        animate(backdrop, { opacity: [1, 0] }, { duration: 0.2 }),
+        animate(
+          drawer,
+          {
+            opacity: [1, 0],
+            transform: ["translateX(0%)", "translateX(100%)"],
+          },
+          { duration: 0.24, ease: [0.4, 0, 1, 1] },
+        ),
+      ]);
+
+      layer.hidden = true;
+      document.body.style.overflow = "";
+      isOpen = false;
+      isAnimating = false;
+    };
+
+    burger.addEventListener("click", () => (isOpen ? closeMenu() : openMenu()));
+    backdrop.addEventListener("click", closeMenu);
+    closeBtn?.addEventListener("click", closeMenu);
+
+    drawer.querySelectorAll("[data-drawer-link]").forEach((link) => {
+      link.addEventListener("click", closeMenu);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && isOpen) closeMenu();
+    });
+  }
+
+  document.addEventListener("astro:page-load", initHeader);
+</script>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--header-bg);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    transition:
+      background-color 0.25s ease,
+      border-color 0.25s ease;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .inner {
+    height: var(--header-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+
+  .desktop-nav {
+    display: none;
+    gap: 1.5rem;
+  }
+
+  .desktop-nav a {
+    color: var(--text-muted);
+    transition: color 0.2s ease;
+  }
+
+  .desktop-nav a:hover {
+    color: var(--text);
+  }
+
+  .burger,
+  .close-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .burger:hover,
+  .close-btn:hover {
+    border-color: var(--border-strong);
+  }
+
+  .mobile-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+  }
+
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    background: var(--backdrop-bg);
+    backdrop-filter: blur(8px);
+  }
+
+  .mobile-drawer {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(82vw, 320px);
+    display: flex;
+    flex-direction: column;
+    background: var(--drawer-bg);
+    border-left: 1px solid var(--border-strong);
+    box-shadow: -20px 0 50px rgba(0, 0, 0, 0.28);
+  }
+
+  .drawer-header {
+    height: var(--header-height);
+    padding-inline: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .drawer-links {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem;
+    gap: 0.35rem;
+  }
+
+  .drawer-links a {
+    padding: 0.9rem 1rem;
+    border-radius: 10px;
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: var(--text);
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .drawer-links a:hover {
+    background: var(--badge-web-bg);
+    color: var(--accent);
+  }
+
+  @media (min-width: 768px) {
+    .burger,
+    .mobile-layer {
+      display: none !important;
+    }
+
+    .desktop-nav {
+      display: flex;
+    }
+  }
+</style>

@@ -1,0 +1,196 @@
+---
+import { Badge } from "#shared/ui";
+import type { Project } from "../model/types";
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const platformLabel = project.platform === "mobile" ? "Mobile" : "Web";
+---
+
+<article
+  class="card"
+  data-platform={project.platform}
+  data-project-card={project.id}
+  data-spotlight
+>
+  <div class="card-header">
+    <h3>{project.title}</h3>
+    <Badge variant={project.platform}>{platformLabel}</Badge>
+  </div>
+
+  <p class="description">{project.description}</p>
+
+  <ul class="stack" aria-label="Технологии">
+    {project.stack.map((tech) => (
+      <li>
+        <Badge>{tech}</Badge>
+      </li>
+    ))}
+  </ul>
+
+  <div class="footer">
+    <button
+      type="button"
+      class="details-btn"
+      data-open-project={project.id}
+      data-motion-btn
+    >
+      Подробнее
+    </button>
+
+    <div class="links">
+      {project.repoUrl && (
+        <a
+          href={project.repoUrl}
+          target="_blank"
+          rel="noreferrer"
+          data-motion-link
+        >
+          GitHub <span data-arrow>↗</span>
+        </a>
+      )}
+      {project.demoUrl && (
+        <a
+          href={project.demoUrl}
+          target="_blank"
+          rel="noreferrer"
+          data-motion-link
+        >
+          Demo <span data-arrow>↗</span>
+        </a>
+      )}
+    </div>
+  </div>
+</article>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    document
+      .querySelectorAll<HTMLElement>("[data-spotlight]")
+      .forEach((card) => {
+        if (card.dataset.spotlightBound === "true") return;
+        card.dataset.spotlightBound = "true";
+
+        card.addEventListener("pointermove", (e) => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+          card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+        });
+      });
+  });
+</script>
+
+<style>
+  .card {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.35rem;
+    background: var(--gradient-surface), var(--surface);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition:
+      border-color 0.25s ease,
+      box-shadow 0.25s ease,
+      background-color 0.25s ease;
+  }
+
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    background: radial-gradient(
+      320px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(56, 189, 248, 0.14),
+      rgba(167, 139, 250, 0.08) 45%,
+      transparent 70%
+    );
+  }
+
+  /* Без подъёма (translateY) — только свечение и рамка */
+  @media (hover: hover) {
+    .card:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 12px 32px -12px rgba(56, 189, 248, 0.22);
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .description {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    flex: 1;
+  }
+
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    list-style: none;
+  }
+
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .details-btn {
+    padding: 0.45rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: rgba(56, 189, 248, 0.1);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .details-btn:hover {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: var(--accent);
+  }
+
+  .links {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .links a {
+    transition: color 0.2s ease;
+  }
+
+  .links a:hover {
+    color: var(--accent-secondary);
+  }
+</style>

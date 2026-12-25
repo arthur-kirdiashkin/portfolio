@@ -1,0 +1,103 @@
+---
+import "@fontsource-variable/inter";
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/jetbrains-mono";
+import { ClientRouter } from "astro:transitions";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = "Портфолио Web & Mobile разработчика" } =
+  Astro.props;
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+
+    <!-- Выполняется синхронно до рендера, исключает вспышку неверной темы -->
+    <script is:inline>
+      (() => {
+        const STORAGE_KEY = "portfolio-theme";
+
+        const resolveTheme = () => {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved === "light" || saved === "dark") return saved;
+          return window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        };
+
+        const applyTheme = () => {
+          document.documentElement.dataset.theme = resolveTheme();
+        };
+
+        applyTheme();
+
+        // Сохраняем тему при переходах через Astro ClientRouter
+        document.addEventListener("astro:after-swap", applyTheme);
+
+        // Если пользователь не задавал тему вручную — реагируем на смену системной
+        window
+          .matchMedia("(prefers-color-scheme: dark)")
+          .addEventListener("change", (e) => {
+            if (!localStorage.getItem(STORAGE_KEY)) {
+              document.documentElement.dataset.theme = e.matches
+                ? "dark"
+                : "light";
+            }
+          });
+      })();
+    </script>
+
+    <ClientRouter />
+  </head>
+  <body>
+    <slot />
+
+    <script>
+      import { animate, inView } from "motion";
+      import { initMotionInteractions } from "../../lib";
+
+      function initReveals() {
+        document
+          .querySelectorAll<HTMLElement>("[data-reveal]")
+          .forEach((el) => {
+            if (el.dataset.revealBound === "true") return;
+            el.dataset.revealBound = "true";
+
+            const delay = Number(el.dataset.revealDelay ?? 0);
+            el.style.opacity = "0";
+            el.style.transform = "translateY(18px)";
+
+            inView(
+              el,
+              () => {
+                animate(
+                  el,
+                  {
+                    opacity: [0, 1],
+                    transform: ["translateY(18px)", "translateY(0px)"],
+                  },
+                  { duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] },
+                );
+              },
+              { amount: 0.15 },
+            );
+          });
+      }
+
+      document.addEventListener("astro:page-load", () => {
+        initReveals();
+        initMotionInteractions();
+      });
+    </script>
+  </body>
+</html>

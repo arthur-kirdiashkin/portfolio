@@ -1,0 +1,118 @@
+---
+import { Icon } from "astro-icon/components";
+
+import Tooltip from "./Tooltip.astro";
+
+interface Props {
+  name: string;
+  description: string;
+  icon?: string;
+  emoji?: string;
+  fallbackLabel?: string;
+  color?: string;
+  tag?: string;
+}
+
+const {
+  name,
+  description,
+  icon,
+  emoji,
+  fallbackLabel,
+  color = "var(--accent)",
+  tag,
+} = Astro.props;
+
+const hasCustomIcon = Astro.slots.has("default");
+---
+
+<Tooltip title={name} description={description} tag={tag}>
+  <button
+    type="button"
+    class="tech-tile"
+    style={`--brand: ${color};`}
+    aria-label={`${name}: ${description}`}
+    data-motion-btn
+  >
+    <span class="glyph" aria-hidden="true">
+      {hasCustomIcon ? (
+        <slot />
+      ) : icon ? (
+        <Icon name={icon} size={26} />
+      ) : emoji ? (
+        <span class="emoji">{emoji}</span>
+      ) : (
+        <span class="monogram">{fallbackLabel ?? name.slice(0, 2)}</span>
+      )}
+    </span>
+    <span class="sr-only">{name}</span>
+  </button>
+</Tooltip>
+
+<style>
+  .tech-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--card-inner-bg);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition:
+      border-color 0.22s ease,
+      color 0.22s ease,
+      background-color 0.22s ease,
+      box-shadow 0.22s ease;
+  }
+
+  .tech-tile:hover,
+  .tech-tile:focus-visible {
+    color: var(--brand);
+    border-color: color-mix(in srgb, var(--brand) 52%, transparent);
+    background: color-mix(in srgb, var(--brand) 10%, var(--card-inner-bg));
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--brand) 24%, transparent),
+      0 10px 24px -12px color-mix(in srgb, var(--brand) 55%, transparent);
+    outline: none;
+  }
+
+  .glyph {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .emoji {
+    font-size: 1.55rem;
+    line-height: 1;
+    filter: grayscale(0.45) opacity(0.85);
+    transition: filter 0.22s ease;
+  }
+
+  .tech-tile:hover .emoji,
+  .tech-tile:focus-visible .emoji {
+    filter: grayscale(0) opacity(1);
+  }
+
+  .monogram {
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>

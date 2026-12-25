@@ -1,0 +1,103 @@
+<button
+  type="button"
+  class="theme-toggle"
+  aria-label="Переключить тему"
+  data-theme-toggle
+  data-motion-btn
+>
+  <span class="icon-wrap" data-theme-icon aria-hidden="true">
+    <!-- Солнце (показывается в тёмной теме — переключить на светлую) -->
+    <svg class="icon sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+    </svg>
+    <!-- Луна (показывается в светлой теме — переключить на тёмную) -->
+    <svg class="icon moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    </svg>
+  </span>
+</button>
+
+<script>
+  import { animate } from "motion";
+
+  const STORAGE_KEY = "portfolio-theme";
+
+  function initThemeToggle() {
+    document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]").forEach((btn) => {
+      if (btn.dataset.bound === "true") return;
+      btn.dataset.bound = "true";
+
+      const updateAria = () => {
+        const isDark = document.documentElement.dataset.theme === "dark";
+        btn.setAttribute(
+          "aria-label",
+          isDark ? "Включить светлую тему" : "Включить тёмную тему"
+        );
+      };
+
+      updateAria();
+
+      btn.addEventListener("click", () => {
+        const current = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+        const next = current === "dark" ? "light" : "dark";
+
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem(STORAGE_KEY, next);
+        updateAria();
+
+        const iconWrap = btn.querySelector<HTMLElement>("[data-theme-icon]");
+        if (iconWrap) {
+          animate(
+            iconWrap,
+            { rotate: [-35, 0], scale: [0.8, 1] },
+            { type: "spring", stiffness: 420, damping: 22 }
+          );
+        }
+      });
+    });
+  }
+
+  document.addEventListener("astro:page-load", initThemeToggle);
+</script>
+
+<style>
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .theme-toggle:hover {
+    border-color: var(--border-strong);
+  }
+
+  .icon-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .icon {
+    width: 19px;
+    height: 19px;
+  }
+
+  /* В тёмной теме показываем солнце, в светлой — луну */
+  :global(:root[data-theme="dark"]) .moon,
+  :global(:root:not([data-theme="light"])) .moon {
+    display: none;
+  }
+
+  :global(:root[data-theme="light"]) .sun {
+    display: none;
+  }
+</style>

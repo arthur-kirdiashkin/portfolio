@@ -1,0 +1,538 @@
+---
+import { Container, SectionHeading, TechIcon } from "#shared/ui";
+
+interface TechItem {
+  name: string;
+  description: string;
+  icon?: string;
+  emoji?: string;
+  fallbackLabel?: string;
+  color: string;
+  tag?: string;
+}
+
+interface TechGroup {
+  id: string;
+  title: string;
+  subtitle: string;
+  tone: "sky" | "violet" | "teal" | "amber" | "indigo";
+  layout: "wide" | "medium" | "third";
+  items: TechItem[];
+}
+
+const TECH_GROUPS: TechGroup[] = [
+  {
+    id: "frontend",
+    title: "Frontend и веб",
+    subtitle: "Архитектура интерфейсов, стейт-менеджмент и работа с данными",
+    tone: "sky",
+    layout: "wide",
+    items: [
+      {
+        name: "TypeScript",
+        description:
+          "Строгая типизация клиентской логики, API-схем и переиспользуемых компонентов.",
+        icon: "simple-icons:typescript",
+        color: "#3178C6",
+        tag: "Основной",
+      },
+      {
+        name: "React",
+        description:
+          "Компонентная архитектура, кастомные хуки и оптимизация рендера сложных SPA.",
+        icon: "simple-icons:react",
+        color: "#38BDF8",
+        tag: "Основной",
+      },
+      {
+        name: "JavaScript",
+        description:
+          "Современный ES-стандарт, асинхронность, браузерные API и работа с DOM.",
+        icon: "simple-icons:javascript",
+        color: "#EAB308",
+        tag: "Основной",
+      },
+      {
+        name: "GraphQL",
+        description:
+          "Типизированные запросы, мутации, фрагменты и сложная фильтрация данных.",
+        icon: "simple-icons:graphql",
+        color: "#E10098",
+      },
+      {
+        name: "Apollo Client",
+        description:
+          "Нормализованный кэш, политики обновления и синхронизация серверного состояния.",
+        icon: "simple-icons:apollographql",
+        color: "#7C3AED",
+      },
+      {
+        name: "Redux",
+        description:
+          "Предсказуемый глобальный стейт с использованием Redux Toolkit (слайсы) и RTK Query для кэширования и работы с API.",
+        icon: "simple-icons:redux",
+        color: "#764ABC",
+        tag: "RTK + Query",
+      },
+      {
+        name: "Material UI (MUI)",
+        description:
+          "Дизайн-система, темизация и построение сложных корпоративных интерфейсов.",
+        icon: "simple-icons:mui",
+        color: "#007FFF",
+      },
+      {
+        name: "Zustand",
+        description:
+          "Лёгкий и модульный стейт-менеджмент с минимальным количеством кода.",
+        icon: "zustand",
+        color: "#F59E0B",
+      },
+      {
+        name: "React Router",
+        description:
+          "Вложенная маршрутизация, защищённые маршруты и управление навигацией SPA.",
+        icon: "simple-icons:reactrouter",
+        color: "#CA4245",
+      },
+      {
+        name: "Astro",
+        description:
+          "Быстрые контент-сайты и лендинги с островной архитектурой и минимумом JS.",
+        icon: "simple-icons:astro",
+        color: "#FF5D01",
+      },
+      {
+        name: "CSS",
+        description:
+          "Адаптивные сетки Grid/Flexbox, переменные тем, градиенты и плавные переходы.",
+        icon: "simple-icons:css",
+        color: "#663399",
+      },
+      {
+        name: "HTML",
+        description:
+          "Семантическая разметка, доступность (a11y) и базовая SEO-структура.",
+        icon: "simple-icons:html5",
+        color: "#E34F26",
+      },
+    ],
+  },
+  {
+    id: "mobile",
+    title: "Мобильная и десктоп",
+    subtitle: "Кроссплатформенные приложения под iOS, Android и Desktop",
+    tone: "violet",
+    layout: "medium",
+    items: [
+      {
+        name: "React Native",
+        description:
+          "Нативные приложения для iOS и Android на единой кодовой базе.",
+        icon: "simple-icons:react",
+        color: "#61DAFB",
+        tag: "Основной",
+      },
+      {
+        name: "Expo",
+        description:
+          "Нативные модули, конфигурация сборок, камера, уведомления и файловая навигация через Expo Router.",
+        icon: "simple-icons:expo",
+        color: "#8B5CF6",
+        tag: "+ Expo Router",
+      },
+      {
+        name: "Flutter",
+        description:
+          "Кроссплатформенная разработка с собственным движком рендеринга и виджетами.",
+        icon: "simple-icons:flutter",
+        color: "#02569B",
+      },
+      {
+        name: "Dart",
+        description:
+          "Строго типизированный язык с null-safety и асинхронностью для Flutter.",
+        icon: "simple-icons:dart",
+        color: "#0175C2",
+      },
+      {
+        name: "Electron",
+        description:
+          "Десктопные приложения на веб-стеке с доступом к нативным возможностям ОС.",
+        icon: "simple-icons:electron",
+        color: "#47848F",
+      },
+      {
+        name: "React Navigation",
+        description:
+          "Стеки, табы, шторки и нативные переходы между экранами в React Native.",
+        icon: "react-navigation",
+        color: "#6B52AE",
+      },
+      {
+        name: "React Native Paper",
+        description:
+          "UI-компоненты в стиле Material Design с поддержкой светлой и тёмной тем.",
+        icon: "react-native-paper",
+        color: "#6200EE",
+      },
+    ],
+  },
+  {
+    id: "backend",
+    title: "Бэкенд-разработка",
+    subtitle: "Серверная логика, реляционные БД и контейнеризация",
+    tone: "teal",
+    layout: "third",
+    items: [
+      {
+        name: "Node.js",
+        description:
+          "Серверная среда выполнения, API-сервисы и скрипты автоматизации.",
+        icon: "simple-icons:nodedotjs",
+        color: "#22C55E",
+      },
+      {
+        name: "PostgreSQL",
+        description:
+          "Проектирование схем, индексы, миграции и сложные SQL-запросы.",
+        icon: "simple-icons:postgresql",
+        color: "#4169E1",
+      },
+      {
+        name: "Docker",
+        description:
+          "Контейнеризация сервисов, воспроизводимые окружения и локальный запуск БД.",
+        icon: "simple-icons:docker",
+        color: "#2496ED",
+      },
+      {
+        name: "Express",
+        description:
+          "REST API, middleware, валидация и маршрутизация на Node.js.",
+        icon: "simple-icons:express",
+        color: "var(--text)",
+      },
+      {
+        name: "SQLite",
+        description:
+          "Встраиваемое офлайн-хранилище, версионирование схем и бэкапы данных.",
+        icon: "simple-icons:sqlite",
+        color: "#0EA5E9",
+      },
+    ],
+  },
+  {
+    id: "tools",
+    title: "Сборка и инструменты",
+    subtitle: "Бандлеры, контроль версий, CI/CD и работа с дизайном",
+    tone: "amber",
+    layout: "third",
+    items: [
+      {
+        name: "Webpack",
+        description:
+          "Тонкая настройка сборки, загрузчики, код-сплиттинг и оптимизация бандлов.",
+        icon: "simple-icons:webpack",
+        color: "#8DD6F9",
+      },
+      {
+        name: "Vite",
+        description:
+          "Мгновенный HMR, настройка алиасов и быстрая продакшен-сборка.",
+        icon: "simple-icons:vite",
+        color: "#646CFF",
+      },
+      {
+        name: "Git",
+        description:
+          "Ветвление, интерактивный rebase, код-ревью и чистая история коммитов.",
+        icon: "simple-icons:git",
+        color: "#F05032",
+      },
+      {
+        name: "GitHub",
+        description:
+          "Репозитории, Pull Requests и автоматизация сборок через GitHub Actions.",
+        icon: "simple-icons:github",
+        color: "var(--text)",
+      },
+      {
+        name: "GitLab",
+        description:
+          "Командная разработка, Merge Requests и настройка CI/CD-пайплайнов.",
+        icon: "simple-icons:gitlab",
+        color: "#FC6D26",
+      },
+      {
+        name: "Figma",
+        description:
+          "Работа с макетами, компонентами, токенами и экспортом графики и иконок.",
+        icon: "simple-icons:figma",
+        color: "#F24E1E",
+      },
+    ],
+  },
+  {
+    id: "ai",
+    title: "AI-инструменты",
+    subtitle: "Ускорение разработки, рефакторинг, агентные задачи и ресёрч",
+    tone: "indigo",
+    layout: "third",
+    items: [
+      {
+        name: "Claude + Claude Code",
+        description:
+          "Архитектурный разбор, глубокий рефакторинг и автономная работа с кодом в терминале.",
+        icon: "simple-icons:claude",
+        color: "#D97757",
+        tag: "AI Agent",
+      },
+      {
+        name: "ChatGPT + Codex",
+        description:
+          "Генерация и ревью кода, дебаггинг и делегирование изолированных задач агенту.",
+        icon: "openai",
+        color: "#10A37F",
+        tag: "AI Agent",
+      },
+      {
+        name: "Google Gemini + Antigravity",
+        description:
+          "Анализ больших кодовых баз, мультимодальные задачи и агентная разработка.",
+        icon: "simple-icons:googlegemini",
+        color: "#4285F4",
+        tag: "AI Agent",
+      },
+      {
+        name: "Perplexity + Computer",
+        description:
+          "Быстрый технический ресёрч по свежей документации и автоматизация веб-задач.",
+        icon: "simple-icons:perplexity",
+        color: "#20B8CD",
+        tag: "Research",
+      },
+    ],
+  },
+];
+---
+
+<section id="stack" class="stack-section">
+  <Container>
+    <div class="head-row">
+      <SectionHeading
+        label="Стек"
+        title="Технологии и инструменты"
+        tone="sky"
+      />
+      <p class="hint" data-reveal data-reveal-delay="0.06">
+        <span class="hint-desktop">
+          Наведите на иконку, чтобы увидеть детали
+        </span>
+        <span class="hint-mobile">Нажмите на иконку, чтобы увидеть детали</span>
+      </p>
+    </div>
+
+    <div class="groups-grid">
+      {TECH_GROUPS.map((group, idx) => (
+        <article
+          class="group-card"
+          data-tone={group.tone}
+          data-layout={group.layout}
+          data-reveal
+          data-reveal-delay={String(0.05 * idx)}
+        >
+          <header class="group-header">
+            <div class="group-title-row">
+              <span class="group-dot" aria-hidden="true"></span>
+              <h3>{group.title}</h3>
+              <span class="group-count">{group.items.length}</span>
+            </div>
+            <p class="group-sub">{group.subtitle}</p>
+          </header>
+
+          <ul
+            class="icons-grid"
+            aria-label={`Технологии раздела ${group.title}`}
+          >
+            {group.items.map((item) => (
+              <li>
+                <TechIcon
+                  name={item.name}
+                  description={item.description}
+                  icon={item.icon}
+                  emoji={item.emoji}
+                  fallbackLabel={item.fallbackLabel}
+                  color={item.color}
+                  tag={item.tag}
+                />
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </div>
+  </Container>
+</section>
+
+<style>
+  .stack-section {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .head-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+
+  .hint {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .hint-desktop {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .hint-desktop {
+      display: inline;
+    }
+    .hint-mobile {
+      display: none;
+    }
+  }
+
+  .groups-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .group-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: clamp(1.25rem, 3vw, 1.65rem);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--gradient-surface), var(--surface);
+    backdrop-filter: blur(12px);
+    transition: border-color 0.25s ease;
+  }
+
+  .group-card[data-tone="sky"] {
+    --group-accent: var(--accent);
+  }
+
+  .group-card[data-tone="violet"] {
+    --group-accent: var(--accent-secondary);
+  }
+
+  .group-card[data-tone="teal"] {
+    --group-accent: var(--accent-teal);
+  }
+
+  .group-card[data-tone="amber"] {
+    --group-accent: #f59e0b;
+  }
+
+  .group-card[data-tone="indigo"] {
+    --group-accent: var(--accent-indigo);
+  }
+
+  .group-card:hover {
+    border-color: color-mix(in srgb, var(--group-accent) 42%, var(--border));
+  }
+
+  .group-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .group-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .group-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--group-accent);
+    box-shadow: 0 0 10px var(--group-accent);
+  }
+
+  .group-title-row h3 {
+    font-size: 1.1rem;
+  }
+
+  .group-count {
+    margin-left: auto;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    background: var(--badge-default-bg);
+    color: var(--text-muted);
+  }
+
+  .group-sub {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .icons-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    gap: 0.75rem;
+    list-style: none;
+  }
+
+  .icons-grid li {
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  @media (min-width: 680px) {
+    .groups-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .group-card[data-layout="wide"] {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .head-row {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .groups-grid {
+      grid-template-columns: repeat(12, 1fr);
+    }
+
+    .group-card[data-layout="wide"] {
+      grid-column: span 7;
+    }
+
+    .group-card[data-layout="medium"] {
+      grid-column: span 5;
+    }
+
+    .group-card[data-layout="third"] {
+      grid-column: span 4;
+    }
+  }
+</style>

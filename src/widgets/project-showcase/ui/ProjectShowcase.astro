@@ -1,0 +1,321 @@
+---
+import { Container, SectionHeading } from "#shared/ui";
+import { PROJECTS, ProjectCard, ProjectModal } from "#entities/project";
+import { ProjectFilter } from "#features/project-filter";
+---
+
+<section id="projects" class="section" data-showcase>
+  <Container>
+    <div class="top">
+      <SectionHeading label="Портфолио" title="Проекты" tone="sky" />
+
+      <div class="controls-bar" data-reveal data-reveal-delay="0.06">
+        <ProjectFilter />
+
+        <div class="nav-arrows" data-slider-arrows>
+          <button
+            type="button"
+            class="arrow-btn"
+            aria-label="Предыдущий проект"
+            data-slider-prev
+            data-motion-btn
+          >
+            ←
+          </button>
+          <button
+            type="button"
+            class="arrow-btn"
+            aria-label="Следующий проект"
+            data-slider-next
+            data-motion-btn
+          >
+            →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="embla" data-embla-viewport data-reveal data-reveal-delay="0.1">
+      <div class="embla-track" data-embla-track>
+        {PROJECTS.map((project) => (
+          <div class="embla-slide" data-slide-platform={project.platform}>
+            <ProjectCard project={project} />
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div
+      class="dots"
+      role="tablist"
+      aria-label="Слайды проектов"
+      data-slider-dots
+    ></div>
+  </Container>
+
+  <ProjectModal projects={PROJECTS} />
+</section>
+
+<script>
+  import EmblaCarousel, { type EmblaCarouselType } from "embla-carousel";
+  import { animate } from "motion";
+
+  function initShowcase() {
+    document
+      .querySelectorAll<HTMLElement>("[data-showcase]")
+      .forEach((section) => {
+        if (section.dataset.bound === "true") return;
+        section.dataset.bound = "true";
+
+        const viewport = section.querySelector<HTMLElement>(
+          "[data-embla-viewport]",
+        );
+        const track = section.querySelector<HTMLElement>("[data-embla-track]");
+        const prevBtn =
+          section.querySelector<HTMLButtonElement>("[data-slider-prev]");
+        const nextBtn =
+          section.querySelector<HTMLButtonElement>("[data-slider-next]");
+        const arrowsWrap = section.querySelector<HTMLElement>(
+          "[data-slider-arrows]",
+        );
+        const dotsWrap =
+          section.querySelector<HTMLElement>("[data-slider-dots]");
+
+        if (!viewport || !track) return;
+
+        const allSlides = Array.from(
+          track.querySelectorAll<HTMLElement>("[data-slide-platform]"),
+        );
+
+        const embla: EmblaCarouselType = EmblaCarousel(viewport, {
+          align: "start",
+          containScroll: "trimSnaps",
+          dragFree: false,
+        });
+
+        const syncControls = () => {
+          const snaps = embla.scrollSnapList();
+          const isScrollable = snaps.length > 1;
+
+          if (arrowsWrap) arrowsWrap.hidden = !isScrollable;
+          if (prevBtn) prevBtn.disabled = !embla.canScrollPrev();
+          if (nextBtn) nextBtn.disabled = !embla.canScrollNext();
+
+          if (!dotsWrap) return;
+          dotsWrap.hidden = !isScrollable;
+
+          if (!isScrollable) {
+            dotsWrap.replaceChildren();
+            return;
+          }
+
+          const selected = embla.selectedScrollSnap();
+          dotsWrap.replaceChildren(
+            ...snaps.map((_, idx) => {
+              const dot = document.createElement("button");
+              dot.type = "button";
+              dot.className = idx === selected ? "dot active" : "dot";
+              dot.setAttribute("aria-label", `Перейти к группе ${idx + 1}`);
+              dot.setAttribute("aria-selected", String(idx === selected));
+              dot.addEventListener("click", () => embla.scrollTo(idx));
+              return dot;
+            }),
+          );
+        };
+
+        prevBtn?.addEventListener("click", () => embla.scrollPrev());
+        nextBtn?.addEventListener("click", () => embla.scrollNext());
+
+        embla.on("select", syncControls);
+        embla.on("reInit", syncControls);
+        syncControls();
+
+        // Фильтрация с плавным fade и пересчётом слайдера
+        section.addEventListener("project-filter-change", async (event) => {
+          const { platform } = (event as CustomEvent<{ platform: string }>)
+            .detail;
+
+          await animate(track, { opacity: [1, 0] }, { duration: 0.14 })
+            .finished;
+
+          const visible = allSlides.filter(
+            (slide) =>
+              platform === "all" || slide.dataset.slidePlatform === platform,
+          );
+          track.replaceChildren(...visible);
+
+          embla.reInit();
+          embla.scrollTo(0, true);
+          syncControls();
+
+          animate(track, { opacity: [0, 1] }, { duration: 0.22 });
+        });
+
+        // Отличаем клик от свайпа без устаревшего embla.clickAllowed()
+        let startX = 0;
+        let startY = 0;
+        let wasDragged = false;
+
+        track.addEventListener("pointerdown", (e) => {
+          startX = e.clientX;
+          startY = e.clientY;
+          wasDragged = false;
+        });
+
+        track.addEventListener("pointermove", (e) => {
+          if (
+            Math.abs(e.clientX - startX) > 6 ||
+            Math.abs(e.clientY - startY) > 6
+          ) {
+            wasDragged = true;
+          }
+        });
+
+        track.addEventListener("click", (event) => {
+          if (event.detail > 0 && wasDragged) return;
+
+          const target = event.target as HTMLElement;
+          if (target.closest("a")) return;
+
+          const card = target.closest<HTMLElement>("[data-project-card]");
+          const projectId = card?.dataset.projectCard;
+          if (!projectId) return;
+
+          window.dispatchEvent(
+            new CustomEvent("open-project-modal", { detail: { projectId } }),
+          );
+        });
+      });
+  }
+
+  document.addEventListener("astro:page-load", initShowcase);
+</script>
+
+<style>
+  .section {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .top {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .nav-arrows {
+    display: inline-flex;
+    gap: 0.5rem;
+  }
+
+  .nav-arrows[hidden],
+  .dots[hidden] {
+    display: none;
+  }
+
+  .arrow-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 1.05rem;
+    cursor: pointer;
+    transition:
+      border-color 0.2s ease,
+      opacity 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .arrow-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--surface-hover);
+  }
+
+  .arrow-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .embla {
+    overflow: hidden;
+    cursor: grab;
+    margin-inline: -4px;
+    padding: 4px;
+  }
+
+  .embla:active {
+    cursor: grabbing;
+  }
+
+  .embla-track {
+    display: flex;
+    --slide-gap: 1.25rem;
+    margin-left: calc(var(--slide-gap) * -1);
+  }
+
+  .embla-slide {
+    flex: 0 0 88%;
+    min-width: 0;
+    padding-left: var(--slide-gap);
+    display: flex;
+  }
+
+  .embla-slide > :global(*) {
+    width: 100%;
+  }
+
+  @media (min-width: 680px) {
+    .embla-slide {
+      flex: 0 0 50%;
+    }
+  }
+
+  @media (min-width: 1040px) {
+    .embla-slide {
+      flex: 0 0 33.3333%;
+    }
+  }
+
+  .dots {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .dots :global(.dot) {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background: var(--border-strong);
+    cursor: pointer;
+    transition:
+      width 0.25s ease,
+      background-color 0.25s ease;
+  }
+
+  .dots :global(.dot.active) {
+    width: 26px;
+    background: var(--gradient-accent);
+  }
+
+  @media (min-width: 768px) {
+    .top {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+  }
+</style>

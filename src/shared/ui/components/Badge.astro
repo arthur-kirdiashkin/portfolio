@@ -1,0 +1,39 @@
+---
+interface Props {
+  variant?: "default" | "accent" | "web" | "mobile";
+}
+
+const { variant = "default" } = Astro.props;
+---
+
+<span class:list={["badge", variant]}>
+  <slot />
+</span>
+
+<style>
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    background: var(--badge-default-bg);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+
+  .accent,
+  .web {
+    background: var(--badge-web-bg);
+    border-color: var(--badge-web-border);
+    color: var(--badge-web-text);
+  }
+
+  .mobile {
+    background: var(--badge-mobile-bg);
+    border-color: var(--badge-mobile-border);
+    color: var(--badge-mobile-text);
+  }
+</style>

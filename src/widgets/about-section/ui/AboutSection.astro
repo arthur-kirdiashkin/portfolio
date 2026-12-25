@@ -1,0 +1,350 @@
+---
+import { Container, SectionHeading } from "#shared/ui";
+
+const STATS = [
+  { value: "X+ лет", label: "Коммерческого опыта" },
+  { value: "10+", label: "Запущенных продуктов" },
+  { value: "Web + Mobile", label: "Основной фокус" },
+];
+
+const PRINCIPLES = [
+  {
+    title: "Чистая архитектура",
+    text: "[Плейсхолдер] Разделяю логику и UI, чтобы проект легко масштабировался и поддерживался.",
+  },
+  {
+    title: "Плавный UX и детали",
+    text: "[Плейсхолдер] Прорабатываю анимации, отклик интерфейса, адаптивность и поведение на мобильных.",
+  },
+  {
+    title: "Предсказуемый результат",
+    text: "[Плейсхолдер] Довожу задачи от проектирования до стабильной сборки и релиза.",
+  },
+];
+
+interface ExperienceItem {
+  period: string;
+  role: string;
+  company: string;
+  summary: string;
+  current?: boolean;
+  tone: "teal" | "sky" | "violet";
+}
+
+const EXPERIENCE: ExperienceItem[] = [
+  {
+    period: "2025 — н.в.",
+    role: "Web & Mobile Developer",
+    company: "[Компания / Продукт]",
+    summary:
+      "[Плейсхолдер] Разработка кроссплатформенных мобильных приложений и веб-интерфейсов, проектирование UI-кита и анимаций.",
+    current: true,
+    tone: "teal",
+  },
+  {
+    period: "2023 — 2025",
+    role: "Frontend Developer",
+    company: "[Предыдущая компания]",
+    summary:
+      "[Плейсхолдер] Создание внутренних веб-систем, интеграция с GraphQL API, оптимизация производительности и рефакторинг.",
+    tone: "sky",
+  },
+  {
+    period: "2022 — 2023",
+    role: "Pet-проекты и фриланс",
+    company: "Независимая разработка",
+    summary:
+      "[Плейсхолдер] Запуск собственных мобильных приложений и лендингов, настройка CI/CD и публикация сборок.",
+    tone: "violet",
+  },
+];
+---
+
+<section id="about" class="about">
+  <Container>
+    <div class="section-head">
+      <SectionHeading
+        label="О себе"
+        title="Подход к разработке и опыт"
+        tone="teal"
+      />
+    </div>
+
+    <div class="layout">
+      <div class="bio-card" data-reveal data-reveal-delay="0.06">
+        <p class="bio-lead">
+          [Плейсхолдер] Привет! Я занимаюсь разработкой веб-приложений и
+          кроссплатформенных мобильных продуктов. Беру задачи под ключ — от
+          архитектуры и сборки до полировки интерфейса и релиза.
+        </p>
+
+        <ul class="principles" aria-label="Принципы работы">
+          {PRINCIPLES.map((item) => (
+            <li class="principle-item">
+              <strong>{item.title}</strong>
+              <span>{item.text}</span>
+            </li>
+          ))}
+        </ul>
+
+        <dl class="stats">
+          {STATS.map((item) => (
+            <div class="stat">
+              <dt>{item.value}</dt>
+              <dd>{item.label}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <div class="experience-card" data-reveal data-reveal-delay="0.14">
+        <div class="card-top">
+          <h3>Опыт</h3>
+          <span class="card-caption">Хронология</span>
+        </div>
+
+        <ol class="timeline">
+          {EXPERIENCE.map((item) => (
+            <li class="timeline-item" data-tone={item.tone}>
+              <span class="timeline-dot" aria-hidden="true"></span>
+
+              <div class="timeline-meta">
+                <span class="period">{item.period}</span>
+                {item.current && <span class="current-pill">Сейчас</span>}
+              </div>
+
+              <h4 class="role">{item.role}</h4>
+              <p class="company">{item.company}</p>
+              <p class="summary">{item.summary}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </Container>
+</section>
+
+<style>
+  .about {
+    padding-block: clamp(3rem, 7vw, 5.5rem);
+  }
+
+  .section-head {
+    margin-bottom: 2rem;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .bio-card,
+  .experience-card {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border-radius: var(--radius);
+    background: var(--gradient-surface), var(--surface);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+  }
+
+  .bio-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .bio-lead {
+    color: var(--text-muted);
+    font-size: 0.98rem;
+  }
+
+  .principles {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    list-style: none;
+  }
+
+  .principle-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    background: var(--card-inner-bg);
+    border: 1px solid var(--border);
+    transition: border-color 0.2s ease;
+  }
+
+  .principle-item:hover {
+    border-color: var(--border-strong);
+  }
+
+  .principle-item strong {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .principle-item span {
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 1rem;
+    margin-top: auto;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .stat dt {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 700;
+    background: var(--gradient-text);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .stat dd {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .experience-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .card-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .card-top h3 {
+    font-size: 1.15rem;
+  }
+
+  .card-caption {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--text-muted);
+  }
+
+  .timeline {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.65rem;
+    padding-left: 1.5rem;
+    list-style: none;
+  }
+
+  .timeline::before {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 8px;
+    bottom: 8px;
+    width: 1px;
+    background: linear-gradient(
+      180deg,
+      var(--accent-teal),
+      var(--accent) 48%,
+      var(--accent-secondary) 85%,
+      transparent
+    );
+    opacity: 0.45;
+  }
+
+  .timeline-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .timeline-item[data-tone="teal"] {
+    --dot-color: var(--accent-teal);
+  }
+
+  .timeline-item[data-tone="sky"] {
+    --dot-color: var(--accent);
+  }
+
+  .timeline-item[data-tone="violet"] {
+    --dot-color: var(--accent-secondary);
+  }
+
+  .timeline-dot {
+    position: absolute;
+    left: -1.5rem;
+    top: 0.35rem;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--dot-color);
+    border: 2px solid var(--bg-elevated);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--dot-color) 65%, transparent);
+  }
+
+  .timeline-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-bottom: 0.1rem;
+  }
+
+  .period {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+
+  .current-pill {
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    border: 1px solid var(--badge-teal-border);
+    background: var(--badge-teal-bg);
+    color: var(--badge-teal-text);
+  }
+
+  .role {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .company {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--dot-color);
+  }
+
+  .summary {
+    margin-top: 0.2rem;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+  }
+
+  @media (min-width: 860px) {
+    .layout {
+      grid-template-columns: 1fr 1fr;
+      align-items: stretch;
+    }
+  }
+</style>

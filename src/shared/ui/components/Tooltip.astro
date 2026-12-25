@@ -1,0 +1,258 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+  tag?: string;
+  placement?: "top" | "bottom";
+}
+
+const { title, description, tag, placement = "top" } = Astro.props;
+const tooltipId = `tt-${Math.random().toString(36).slice(2, 9)}`;
+---
+
+<span class="tooltip-host" data-tooltip-host data-placement={placement}>
+  <span class="tooltip-trigger" data-tooltip-trigger aria-describedby={tooltipId}>
+    <slot />
+  </span>
+
+  <div
+    id={tooltipId}
+    role="tooltip"
+    class="tooltip-popup"
+    data-tooltip-popup
+    hidden
+  >
+    <div class="tooltip-head">
+      <strong class="tooltip-title">{title}</strong>
+      {tag && <span class="tooltip-tag">{tag}</span>}
+    </div>
+    {description && <p class="tooltip-desc">{description}</p>}
+    <span class="tooltip-arrow" data-tooltip-arrow aria-hidden="true"></span>
+  </div>
+</span>
+
+<script>
+  import { arrow, computePosition, flip, offset, shift } from "@floating-ui/dom";
+  import { animate } from "motion";
+
+  type CloseFn = () => void;
+  let activeClose: CloseFn | null = null;
+  let globalListenersBound = false;
+
+  function getPortal(): HTMLElement {
+    let portal = document.getElementById("tooltip-portal");
+    if (!portal) {
+      portal = document.createElement("div");
+      portal.id = "tooltip-portal";
+      document.body.appendChild(portal);
+    }
+    return portal;
+  }
+
+  function initTooltips() {
+    const portal = getPortal();
+
+    if (!globalListenersBound) {
+      globalListenersBound = true;
+
+      document.addEventListener("click", (e) => {
+        const target = e.target as HTMLElement;
+        if (!target.closest("[data-tooltip-host]") && !target.closest("[data-tooltip-popup]")) {
+          activeClose?.();
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") activeClose?.();
+      });
+
+      window.addEventListener("scroll", () => activeClose?.(), { passive: true });
+      document.addEventListener("astro:before-swap", () => {
+        activeClose?.();
+        document.getElementById("tooltip-portal")?.remove();
+      });
+    }
+
+    document.querySelectorAll<HTMLElement>("[data-tooltip-host]").forEach((host) => {
+      if (host.dataset.tooltipBound === "true") return;
+      host.dataset.tooltipBound = "true";
+
+      const trigger = host.querySelector<HTMLElement>("[data-tooltip-trigger]");
+      const popup = host.querySelector<HTMLElement>("[data-tooltip-popup]");
+      const arrowEl = popup?.querySelector<HTMLElement>("[data-tooltip-arrow]");
+      const preferred = host.dataset.placement === "bottom" ? "bottom" : "top";
+
+      if (!trigger || !popup) return;
+
+      portal.appendChild(popup);
+
+      let isOpen = false;
+      let lastPointerType = "mouse";
+
+      const updatePosition = async () => {
+        const middleware = [
+          offset(10),
+          flip({ padding: 12 }),
+          shift({ padding: 12 }),
+        ];
+        if (arrowEl) middleware.push(arrow({ element: arrowEl, padding: 8 }));
+
+        const { x, y, placement, middlewareData } = await computePosition(
+          trigger,
+          popup,
+          { placement: preferred, middleware },
+        );
+
+        popup.style.left = `${x}px`;
+        popup.style.top = `${y}px`;
+        popup.dataset.side = placement.split("-")[0];
+
+        if (arrowEl && middlewareData.arrow) {
+          const { x: ax, y: ay } = middlewareData.arrow;
+          const side = placement.split("-")[0];
+          const staticSide = side === "top" ? "bottom" : "top";
+
+          Object.assign(arrowEl.style, {
+            left: ax != null ? `${ax}px` : "",
+            top: ay != null ? `${ay}px` : "",
+            right: "",
+            bottom: "",
+            [staticSide]: "-5px",
+          });
+        }
+      };
+
+      const close = () => {
+        if (!isOpen) return;
+        isOpen = false;
+        if (activeClose === close) activeClose = null;
+
+        animate(popup, { opacity: [1, 0], scale: [1, 0.96] }, { duration: 0.14 }).finished.then(
+          () => {
+            if (!isOpen) popup.hidden = true;
+          },
+        );
+      };
+
+      const open = async () => {
+        if (isOpen) return;
+        if (activeClose && activeClose !== close) activeClose();
+
+        isOpen = true;
+        activeClose = close;
+        popup.hidden = false;
+
+        await updatePosition();
+
+        animate(
+          popup,
+          { opacity: [0, 1], scale: [0.94, 1] },
+          { type: "spring", stiffness: 460, damping: 28 },
+        );
+      };
+
+      trigger.addEventListener("pointerdown", (e) => {
+        lastPointerType = e.pointerType;
+      });
+
+      trigger.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "mouse") open();
+      });
+
+      trigger.addEventListener("pointerleave", (e) => {
+        if (e.pointerType === "mouse") close();
+      });
+
+      trigger.addEventListener("click", (e) => {
+        if (lastPointerType === "mouse") return;
+        e.stopPropagation();
+        if (isOpen) close();
+        else open();
+      });
+
+      trigger.addEventListener("focusin", () => {
+        if (trigger.matches(":focus-visible") || trigger.querySelector(":focus-visible")) {
+          open();
+        }
+      });
+
+      trigger.addEventListener("focusout", () => {
+        close();
+      });
+    });
+  }
+
+  document.addEventListener("astro:page-load", initTooltips);
+</script>
+
+<style>
+  .tooltip-host,
+  .tooltip-trigger {
+    display: inline-flex;
+  }
+
+  .tooltip-popup {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 80;
+    width: max-content;
+    max-width: min(260px, calc(100vw - 24px));
+    padding: 0.65rem 0.85rem;
+    border-radius: 12px;
+    border: 1px solid var(--border-strong);
+    background: var(--drawer-bg);
+    color: var(--text);
+    box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  .tooltip-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .tooltip-title {
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .tooltip-tag {
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    background: var(--badge-default-bg);
+    color: var(--text-muted);
+  }
+
+  .tooltip-desc {
+    margin-top: 0.3rem;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+  }
+
+  .tooltip-arrow {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    background: var(--drawer-bg);
+    transform: rotate(45deg);
+  }
+
+  .tooltip-popup[data-side="top"] .tooltip-arrow {
+    border-right: 1px solid var(--border-strong);
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  .tooltip-popup[data-side="bottom"] .tooltip-arrow {
+    border-left: 1px solid var(--border-strong);
+    border-top: 1px solid var(--border-strong);
+  }
+</style>

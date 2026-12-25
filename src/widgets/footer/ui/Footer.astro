@@ -1,0 +1,85 @@
+---
+import { Container } from "#shared/ui";
+
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <Container>
+    <div class="inner">
+      <p class="copy">
+        <span class="brand">dev.portfolio</span>
+        <span aria-hidden="true">•</span>
+        <span>{currentYear}</span>
+      </p>
+
+      <nav class="nav" aria-label="Навигация в подвале">
+        <a href="#projects" data-motion-link>
+          Проекты
+        </a>
+        <a href="#stack" data-motion-link>
+          Стек
+        </a>
+        <a href="#about" data-motion-link>
+          О себе
+        </a>
+        <a href="#top" data-motion-link>
+          Наверх <span data-arrow>↑</span>
+        </a>
+      </nav>
+    </div>
+  </Container>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--border);
+    padding-block: 1.75rem;
+    margin-top: 1rem;
+  }
+
+  .inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+
+  .copy {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+  }
+
+  .brand {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.25rem;
+  }
+
+  .nav a {
+    padding-block: 0.25rem;
+    transition: color 0.2s ease;
+  }
+
+  .nav a:hover {
+    color: var(--accent);
+  }
+
+  @media (min-width: 640px) {
+    .inner {
+      flex-direction: row;
+    }
+  }
+</style>
