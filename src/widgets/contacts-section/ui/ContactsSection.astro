@@ -14,24 +14,24 @@ const CONTACTS: ContactItem[] = [
   {
     id: "telegram",
     label: "Telegram",
-    value: "@username",
-    href: "https://t.me/username",
-    copyValue: "@username",
+    value: "@mordvad2",
+    href: "https://t.me/mordvad2",
+    copyValue: "@mordvad2",
     tone: "sky",
   },
   {
     id: "email",
     label: "Email",
-    value: "hello@example.com",
-    href: "mailto:hello@example.com",
-    copyValue: "hello@example.com",
+    value: "arthur.kirdiashkin@gmail.com",
+    href: "mailto:arthur.kirdiashkin@gmail.com",
+    copyValue: "arthur.kirdiashkin@gmail.com",
     tone: "violet",
   },
   {
     id: "github",
     label: "GitHub",
-    value: "github.com/username",
-    href: "https://github.com/username",
+    value: "github.com/arthur-kirdiashkin",
+    href: "https://github.com/arthur-kirdiashkin",
     tone: "teal",
   },
 ];
@@ -49,11 +49,6 @@ const CONTACTS: ContactItem[] = [
 
     <div class="wrapper" data-reveal data-reveal-delay="0.08">
       <div class="intro">
-        <div class="status-pill">
-          <span class="status-dot" aria-hidden="true"></span>
-          Отвечаю обычно в течение дня
-        </div>
-
         <p class="lead">
           Если нужен веб-интерфейс, кроссплатформенное мобильное приложение или
           помощь с архитектурой и анимациями — напишите в удобный мессенджер или
@@ -220,28 +215,6 @@ const CONTACTS: ContactItem[] = [
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
-  }
-
-  .status-pill {
-    align-self: flex-start;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    padding: 0.35rem 0.8rem;
-    border-radius: 999px;
-    border: 1px solid var(--badge-teal-border);
-    background: var(--badge-teal-bg);
-    color: var(--badge-teal-text);
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-  }
-
-  .status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--accent-teal);
-    box-shadow: 0 0 10px var(--accent-teal);
   }
 
   .lead {

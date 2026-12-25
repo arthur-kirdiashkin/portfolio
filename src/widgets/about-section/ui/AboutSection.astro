@@ -2,59 +2,59 @@
 import { Container, SectionHeading } from "#shared/ui";
 
 const STATS = [
-  { value: "X+ лет", label: "Коммерческого опыта" },
+  { value: "5+ лет", label: "Суммарного опыта" },
   { value: "10+", label: "Запущенных продуктов" },
   { value: "Web + Mobile", label: "Основной фокус" },
 ];
 
 const PRINCIPLES = [
   {
-    title: "Чистая архитектура",
-    text: "[Плейсхолдер] Разделяю логику и UI, чтобы проект легко масштабировался и поддерживался.",
+    title: "Фокус на задаче",
+    text: "Предлагаем решения под ваш бюджет и цели.",
   },
   {
-    title: "Плавный UX и детали",
-    text: "[Плейсхолдер] Прорабатываю анимации, отклик интерфейса, адаптивность и поведение на мобильных.",
+    title: "Стабильная работа",
+    text: "Интерфейсы быстро загружаются и корректно работают на любых устройствах и браузерах.",
   },
   {
-    title: "Предсказуемый результат",
-    text: "[Плейсхолдер] Довожу задачи от проектирования до стабильной сборки и релиза.",
+    title: "Запуск под ключ",
+    text: "Берём на себя разработку, тестирование, выкладку в сеть или сторы и поддержку после релиза.",
   },
 ];
 
-interface ExperienceItem {
-  period: string;
-  role: string;
-  company: string;
+interface ProcessStep {
+  step: string;
+  title: string;
+  subtitle: string;
   summary: string;
-  current?: boolean;
+  highlight?: string;
   tone: "teal" | "sky" | "violet";
 }
 
-const EXPERIENCE: ExperienceItem[] = [
+const PROCESS_STEPS: ProcessStep[] = [
   {
-    period: "2025 — н.в.",
-    role: "Web & Mobile Developer",
-    company: "[Компания / Продукт]",
+    step: "01",
+    title: "Оценка и старт",
+    subtitle: "Погружение в задачу",
     summary:
-      "[Плейсхолдер] Разработка кроссплатформенных мобильных приложений и веб-интерфейсов, проектирование UI-кита и анимаций.",
-    current: true,
+      "Изучаем идею или макеты, помогаем сформулировать требования, фиксируем сроки и стоимость каждого этапа до начала работ.",
+    highlight: "1–2 дня",
     tone: "teal",
   },
   {
-    period: "2023 — 2025",
-    role: "Frontend Developer",
-    company: "[Предыдущая компания]",
+    step: "02",
+    title: "Разработка и демо",
+    subtitle: "Веб и мобильная часть",
     summary:
-      "[Плейсхолдер] Создание внутренних веб-систем, интеграция с GraphQL API, оптимизация производительности и рефакторинг.",
+      "Собираем интерфейс и логику параллельно, регулярно делимся промежуточными результатами и согласовываем детали по ходу работы.",
     tone: "sky",
   },
   {
-    period: "2022 — 2023",
-    role: "Pet-проекты и фриланс",
-    company: "Независимая разработка",
+    step: "03",
+    title: "Релиз и поддержка",
+    subtitle: "Проверка и запуск",
     summary:
-      "[Плейсхолдер] Запуск собственных мобильных приложений и лендингов, настройка CI/CD и публикация сборок.",
+      "Тестируем на реальных устройствах, выкладываем сайт на сервер или публикуем приложение и остаёмся на связи после сдачи.",
     tone: "violet",
   },
 ];
@@ -63,19 +63,14 @@ const EXPERIENCE: ExperienceItem[] = [
 <section id="about" class="about">
   <Container>
     <div class="section-head">
-      <SectionHeading
-        label="О себе"
-        title="Подход к разработке и опыт"
-        tone="teal"
-      />
+      <SectionHeading label="О нас" title="Подход и этапы работы" tone="teal" />
     </div>
 
     <div class="layout">
       <div class="bio-card" data-reveal data-reveal-delay="0.06">
         <p class="bio-lead">
-          [Плейсхолдер] Привет! Я занимаюсь разработкой веб-приложений и
-          кроссплатформенных мобильных продуктов. Беру задачи под ключ — от
-          архитектуры и сборки до полировки интерфейса и релиза.
+          Занимаемся разработкой веб-приложений и кроссплатформенных мобильных
+          продуктов.
         </p>
 
         <ul class="principles" aria-label="Принципы работы">
@@ -99,22 +94,24 @@ const EXPERIENCE: ExperienceItem[] = [
 
       <div class="experience-card" data-reveal data-reveal-delay="0.14">
         <div class="card-top">
-          <h3>Опыт</h3>
-          <span class="card-caption">Хронология</span>
+          <h3>Как мы работаем</h3>
+          <span class="card-caption">От идеи до релиза</span>
         </div>
 
         <ol class="timeline">
-          {EXPERIENCE.map((item) => (
+          {PROCESS_STEPS.map((item) => (
             <li class="timeline-item" data-tone={item.tone}>
               <span class="timeline-dot" aria-hidden="true"></span>
 
               <div class="timeline-meta">
-                <span class="period">{item.period}</span>
-                {item.current && <span class="current-pill">Сейчас</span>}
+                <span class="period">Этап {item.step}</span>
+                {item.highlight && (
+                  <span class="current-pill">{item.highlight}</span>
+                )}
               </div>
 
-              <h4 class="role">{item.role}</h4>
-              <p class="company">{item.company}</p>
+              <h4 class="role">{item.title}</h4>
+              <p class="company">{item.subtitle}</p>
               <p class="summary">{item.summary}</p>
             </li>
           ))}

@@ -2,6 +2,8 @@ import type { Project } from "./types";
 
 import akmalGalleryImg from "#shared/ui/assets/images/akmal.jpeg";
 import akmalCover from "#shared/ui/assets/images/akmal-cover.png";
+import cvetovGalleyImg from "#shared/ui/assets/images/cvetov.jpeg";
+import cvetovCover from "#shared/ui/assets/images/cvetov-cover.jpeg";
 
 export const PROJECTS: Project[] = [
   {
@@ -65,5 +67,49 @@ export const PROJECTS: Project[] = [
     platform: "mobile",
     stack: ["React Native", "Zustand", "TypeScript", "Reanimated"],
     repoUrl: "https://github.com/username/ui-kit",
+  },
+  {
+    id: "cvetov.ru",
+    title: "Цветов.ру",
+    description:
+      "Участие в разработке мобильного приложения на Flutter для сервиса онлайн-заказа и доставки цветов.",
+    fullDescription:
+      "Работа в составе продуктовой команды над мобильным приложением сервиса доставки цветов cvetov.com: развитие пользовательского интерфейса, работа с каталогом, корзиной и оформлением заказов.",
+    role: "Mobile Developer (в составе команды)",
+    year: "2026",
+    highlights: [
+      "Разработка и поддержка клиентских экранов мобильного приложения на Flutter для iOS и Android.",
+      "Реализация сценариев работы с каталогом, карточками товаров, корзиной и оформлением доставки.",
+      "Интеграция мобильного клиента с серверным API, синхронизация статусов заказов и пуш-уведомлений.",
+      "Оптимизация интерфейса и исправление багов в составе команды разработки.",
+    ],
+    platform: "mobile",
+    stack: ["Flutter", "Dart", "BLoC", "REST API", "Firebase"],
+    gallery: [
+      {
+        image: cvetovGalleyImg,
+        alt: "Главный экран сайта",
+        caption: "Первый экран и мобильная версия",
+      },
+    ],
+    cover: cvetovCover,
+  },
+  {
+    id: "origin-fitness",
+    title: "Origin Fitness",
+    description:
+      "Участие в разработке мобильного приложения для сети фитнес-центров в Дубае с онлайн-записью на тренировки и переключением профилей.",
+    fullDescription:
+      "Работа в составе команды разработки над клиентским мобильным приложением для фитнес-клубов Origin Fitness (originfit.com): расписание и запись на занятия, управление абонементами и поддержка семейных сценариев с выбором профиля, включая детский.",
+    role: "Mobile Developer (в составе команды)",
+    year: "2025",
+    highlights: [
+      "Разработка и развитие клиентских экранов мобильного приложения для iOS и Android.",
+      "Онлайн-запись на групповые и персональные тренировки с актуальным расписанием клубов.",
+      "Система переключения профилей внутри одного аккаунта (включая детский профиль) для управления записями и абонементами всей семьи.",
+      "Интеграция с бэкендом клуба, работа с уведомлениями о предстоящих тренировках и статусах записи.",
+    ],
+    platform: "mobile",
+    stack: ["Flutter", "Dart", "BLoC", "REST API", "Firebase"],
   },
 ];
