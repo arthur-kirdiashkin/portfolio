@@ -1,24 +1,34 @@
 import type { Project } from "./types";
 
+import akmalGalleryImg from "#shared/ui/assets/images/akmal.jpeg";
+import akmalCover from "#shared/ui/assets/images/akmal-cover.png";
+
 export const PROJECTS: Project[] = [
   {
-    id: "workout-tracker",
-    title: "Workout & Rest Tracker",
+    id: "concert-tour",
+    title: "Афиша концертного тура",
     description:
-      "Кроссплатформенное мобильное приложение с офлайн-базой SQLite, таймером отдыха и плавными анимациями.",
+      "Промо-сайт концертного тура с актуальным расписанием городов, статусами продаж и быстрым переходом к покупке билетов.",
     fullDescription:
-      "Полноценный трекер тренировок с офлайн-архитектурой, планированием расписания, учётом подходов и весов, локальными уведомлениями и резервным копированием базы данных вместе с медиафайлами.",
-    role: "Mobile Developer (полный цикл)",
+      "Сайт для информационной поддержки концертного тура и конверсии трафика из соцсетей в покупку билетов. Главный упор сделан на мгновенную загрузку, понятный список ближайших дат на мобильных устройствах и простое обновление афиши.",
+    role: "Web-разработка под ключ",
     year: "2026",
     highlights: [
-      "Офлайн-хранилище на Expo SQLite с версионированием схемы и безопасным импортом бэкапов.",
-      "60 FPS анимации на Reanimated, синхронизированные со скроллом и клавиатурой.",
-      "Настраиваемый таймер отдыха и локальные push-уведомления.",
-      "Автоматическая сборка iOS/Android артефактов через GitHub Actions.",
+      "Mobile-first вёрстка под трафик из соцсетей и мессенджеров.",
+      "Актуальное расписание концертов с автоматическим скрытием прошедших дат и статусами билетов.",
+      "Быстрая загрузка первого экрана и оптимизация графики под пиковые всплески посещаемости.",
     ],
-    platform: "mobile",
-    stack: ["React Native", "Expo", "TypeScript", "Reanimated", "SQLite", "Zustand"],
-    repoUrl: "https://github.com/username/workout-tracker",
+    platform: "web",
+    stack: ["TypeScript", "React", "Vite", "CSS"],
+    demoUrl: "https://akmalmusic.com/",
+    cover: akmalCover,
+    gallery: [
+      {
+        image: akmalGalleryImg,
+        alt: "Главный экран сайта концертного тура",
+        caption: "Первый экран и мобильная версия",
+      },
+    ],
   },
   {
     id: "warehouse-dashboard",

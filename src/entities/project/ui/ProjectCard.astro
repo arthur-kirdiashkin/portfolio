@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import { Badge } from "#shared/ui";
 import type { Project } from "../model/types";
 
@@ -8,6 +9,7 @@ interface Props {
 
 const { project } = Astro.props;
 const platformLabel = project.platform === "mobile" ? "Mobile" : "Web";
+const coverImage = project.cover ?? project.gallery?.[0]?.image;
 ---
 
 <article
@@ -16,6 +18,22 @@ const platformLabel = project.platform === "mobile" ? "Mobile" : "Web";
   data-project-card={project.id}
   data-spotlight
 >
+  {coverImage && (
+    <div class="cover-wrap">
+      <Image
+        src={coverImage}
+        alt={`Превью проекта «${project.title}»`}
+        widths={[400, 640, 960]}
+        sizes="(min-width: 1040px) 340px, (min-width: 680px) 46vw, 86vw"
+        format="webp"
+        quality={82}
+        loading="lazy"
+        decoding="async"
+        class="cover-img"
+      />
+    </div>
+  )}
+
   <div class="card-header">
     <h3>{project.title}</h3>
     <Badge variant={project.platform}>{platformLabel}</Badge>
@@ -117,7 +135,23 @@ const platformLabel = project.platform === "mobile" ? "Mobile" : "Web";
     );
   }
 
-  /* Без подъёма (translateY) — только свечение и рамка */
+  .cover-wrap {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    border-radius: calc(var(--radius) - 4px);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+  }
+
+  .cover-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
   @media (hover: hover) {
     .card:hover {
       border-color: var(--border-strong);
@@ -126,6 +160,10 @@ const platformLabel = project.platform === "mobile" ? "Mobile" : "Web";
 
     .card:hover::before {
       opacity: 1;
+    }
+
+    .card:hover .cover-img {
+      transform: scale(1.03);
     }
   }
 
@@ -162,7 +200,7 @@ const platformLabel = project.platform === "mobile" ? "Mobile" : "Web";
     padding: 0.45rem 0.9rem;
     border-radius: 8px;
     border: 1px solid var(--border-strong);
-    background: rgba(56, 189, 248, 0.1);
+    background: var(--badge-web-bg);
     color: var(--text);
     font: inherit;
     font-size: 0.85rem;
@@ -174,7 +212,6 @@ const platformLabel = project.platform === "mobile" ? "Mobile" : "Web";
   }
 
   .details-btn:hover {
-    background: rgba(56, 189, 248, 0.2);
     border-color: var(--accent);
   }
 

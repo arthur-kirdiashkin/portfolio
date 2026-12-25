@@ -1,11 +1,80 @@
 ---
-import type { Project } from "../model/types";
+import { getImage } from "astro:assets";
+
+import type { Project, ProjectPlatform } from "../model/types";
 
 interface Props {
   projects: Project[];
 }
 
+interface OptimizedSlide {
+  src: string;
+  srcSet?: string;
+  width: number;
+  height: number;
+  alt: string;
+  caption?: string;
+}
+
+interface ModalProjectPayload {
+  id: string;
+  title: string;
+  fullDescription: string;
+  role: string;
+  year: string;
+  highlights: string[];
+  platform: ProjectPlatform;
+  stack: string[];
+  repoUrl?: string;
+  demoUrl?: string;
+  gallery: OptimizedSlide[];
+}
+
 const { projects } = Astro.props;
+
+const modalProjects: ModalProjectPayload[] = await Promise.all(
+  projects.map(async (project) => {
+    const rawGallery = project.gallery?.length
+      ? project.gallery
+      : project.cover
+        ? [{ image: project.cover, alt: project.title }]
+        : [];
+
+    const gallery: OptimizedSlide[] = await Promise.all(
+      rawGallery.map(async (item) => {
+        const optimized = await getImage({
+          src: item.image,
+          widths: [640, 1024, 1440],
+          format: "webp",
+          quality: 84,
+        });
+
+        return {
+          src: optimized.src,
+          srcSet: optimized.srcSet?.attribute || undefined,
+          width: item.image.width,
+          height: item.image.height,
+          alt: item.alt,
+          caption: item.caption,
+        };
+      }),
+    );
+
+    return {
+      id: project.id,
+      title: project.title,
+      fullDescription: project.fullDescription,
+      role: project.role,
+      year: project.year,
+      highlights: project.highlights,
+      platform: project.platform,
+      stack: project.stack,
+      repoUrl: project.repoUrl,
+      demoUrl: project.demoUrl,
+      gallery,
+    };
+  }),
+);
 ---
 
 <div
@@ -50,7 +119,48 @@ const { projects } = Astro.props;
           <p class="modal-lead" data-modal-description></p>
         </header>
 
-        <div class="preview-placeholder">
+        <div class="gallery-wrap" data-modal-gallery hidden>
+          <div class="gallery-viewport" data-gallery-viewport>
+            <div class="gallery-track" data-gallery-track></div>
+          </div>
+
+          <div class="gallery-bar" data-gallery-bar>
+            <p class="gallery-caption" data-gallery-caption hidden></p>
+
+            <div class="gallery-controls" data-gallery-controls>
+              <span class="gallery-counter" data-gallery-counter></span>
+              <div class="gallery-arrows">
+                <button
+                  type="button"
+                  class="gallery-arrow"
+                  aria-label="Предыдущий скриншот"
+                  data-gallery-prev
+                  data-motion-btn
+                >
+                  ←
+                </button>
+                <button
+                  type="button"
+                  class="gallery-arrow"
+                  aria-label="Следующий скриншот"
+                  data-gallery-next
+                  data-motion-btn
+                >
+                  →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="gallery-dots"
+            role="tablist"
+            aria-label="Скриншоты проекта"
+            data-gallery-dots
+          ></div>
+        </div>
+
+        <div class="preview-placeholder" data-modal-placeholder>
           <span>Место для скриншотов / демо-видео проекта</span>
         </div>
 
@@ -96,11 +206,34 @@ const { projects } = Astro.props;
 <script
   type="application/json"
   data-projects-payload
-  set:html={JSON.stringify(projects)}
+  set:html={JSON.stringify(modalProjects)}
 />
 <script>
+  import EmblaCarousel, { type EmblaCarouselType } from "embla-carousel";
   import { animate } from "motion";
-  import type { Project } from "../model/types";
+
+  interface OptimizedSlide {
+    src: string;
+    srcSet?: string;
+    width: number;
+    height: number;
+    alt: string;
+    caption?: string;
+  }
+
+  interface ModalProjectPayload {
+    id: string;
+    title: string;
+    fullDescription: string;
+    role: string;
+    year: string;
+    highlights: string[];
+    platform: "web" | "mobile";
+    stack: string[];
+    repoUrl?: string;
+    demoUrl?: string;
+    gallery: OptimizedSlide[];
+  }
 
   function initProjectModal() {
     const modal = document.querySelector<HTMLElement>("[data-project-modal]");
@@ -122,7 +255,9 @@ const { projects } = Astro.props;
       return;
     modal.dataset.bound = "true";
 
-    const projects: Project[] = JSON.parse(payloadEl.textContent || "[]");
+    const projects: ModalProjectPayload[] = JSON.parse(
+      payloadEl.textContent || "[]",
+    );
     const projectsMap = new Map(projects.map((p) => [p.id, p]));
 
     const titleEl = modal.querySelector<HTMLElement>("[data-modal-title]");
@@ -142,10 +277,99 @@ const { projects } = Astro.props;
       modal.querySelector<HTMLAnchorElement>("[data-modal-repo]");
     const scrollEl = modal.querySelector<HTMLElement>(".modal-scroll");
 
+    const galleryWrap = modal.querySelector<HTMLElement>(
+      "[data-modal-gallery]",
+    );
+    const galleryViewport = modal.querySelector<HTMLElement>(
+      "[data-gallery-viewport]",
+    );
+    const galleryTrack = modal.querySelector<HTMLElement>(
+      "[data-gallery-track]",
+    );
+    const galleryBar = modal.querySelector<HTMLElement>("[data-gallery-bar]");
+    const galleryCaption = modal.querySelector<HTMLElement>(
+      "[data-gallery-caption]",
+    );
+    const galleryControls = modal.querySelector<HTMLElement>(
+      "[data-gallery-controls]",
+    );
+    const galleryCounter = modal.querySelector<HTMLElement>(
+      "[data-gallery-counter]",
+    );
+    const galleryPrev = modal.querySelector<HTMLButtonElement>(
+      "[data-gallery-prev]",
+    );
+    const galleryNext = modal.querySelector<HTMLButtonElement>(
+      "[data-gallery-next]",
+    );
+    const galleryDots = modal.querySelector<HTMLElement>("[data-gallery-dots]");
+    const placeholderEl = modal.querySelector<HTMLElement>(
+      "[data-modal-placeholder]",
+    );
+
+    let galleryEmbla: EmblaCarouselType | null = null;
+    let currentSlides: OptimizedSlide[] = [];
     let isOpen = false;
     let isAnimating = false;
 
-    const fillModal = (project: Project) => {
+    const syncGalleryUI = () => {
+      if (!galleryEmbla) return;
+
+      const total = currentSlides.length;
+      const selected = galleryEmbla.selectedScrollSnap();
+      const hasMultiple = total > 1;
+      const caption = currentSlides[selected]?.caption ?? "";
+
+      if (galleryCaption) {
+        galleryCaption.textContent = caption;
+        galleryCaption.hidden = !caption;
+      }
+
+      if (galleryControls) galleryControls.hidden = !hasMultiple;
+      if (galleryBar) galleryBar.hidden = !caption && !hasMultiple;
+
+      if (galleryCounter && hasMultiple) {
+        galleryCounter.textContent = `${selected + 1} / ${total}`;
+      }
+
+      if (galleryPrev) galleryPrev.disabled = !galleryEmbla.canScrollPrev();
+      if (galleryNext) galleryNext.disabled = !galleryEmbla.canScrollNext();
+
+      if (galleryDots) {
+        galleryDots.hidden = !hasMultiple;
+        if (!hasMultiple) {
+          galleryDots.replaceChildren();
+        } else {
+          galleryDots.replaceChildren(
+            ...currentSlides.map((_, idx) => {
+              const dot = document.createElement("button");
+              dot.type = "button";
+              dot.className =
+                idx === selected ? "gallery-dot active" : "gallery-dot";
+              dot.setAttribute("aria-label", `Скриншот ${idx + 1}`);
+              dot.setAttribute("aria-selected", String(idx === selected));
+              dot.addEventListener("click", () => galleryEmbla?.scrollTo(idx));
+              return dot;
+            }),
+          );
+        }
+      }
+    };
+
+    if (galleryViewport) {
+      galleryEmbla = EmblaCarousel(galleryViewport, {
+        align: "start",
+        loop: false,
+      });
+
+      galleryEmbla.on("select", syncGalleryUI);
+      galleryEmbla.on("reInit", syncGalleryUI);
+    }
+
+    galleryPrev?.addEventListener("click", () => galleryEmbla?.scrollPrev());
+    galleryNext?.addEventListener("click", () => galleryEmbla?.scrollNext());
+
+    const fillModal = (project: ModalProjectPayload) => {
       if (titleEl) titleEl.textContent = project.title;
       if (descEl) descEl.textContent = project.fullDescription;
       if (roleEl) roleEl.textContent = project.role;
@@ -188,6 +412,43 @@ const { projects } = Astro.props;
         if (project.repoUrl) repoLink.href = project.repoUrl;
       }
 
+      // Наполняем галерею или показываем заглушку
+      currentSlides = project.gallery;
+      const hasGallery = currentSlides.length > 0;
+
+      if (galleryWrap) galleryWrap.hidden = !hasGallery;
+      if (placeholderEl) placeholderEl.hidden = hasGallery;
+
+      if (galleryTrack) {
+        if (hasGallery) {
+          galleryTrack.replaceChildren(
+            ...currentSlides.map((slide, idx) => {
+              const wrap = document.createElement("div");
+              wrap.className = "gallery-slide";
+
+              const img = document.createElement("img");
+              img.className = "gallery-img";
+              img.src = slide.src;
+              if (slide.srcSet) {
+                img.srcset = slide.srcSet;
+                img.sizes = "(min-width: 880px) 816px, 94vw";
+              }
+              img.width = slide.width;
+              img.height = slide.height;
+              img.alt = slide.alt;
+              img.draggable = false;
+              img.decoding = "async";
+              img.loading = idx === 0 ? "eager" : "lazy";
+
+              wrap.appendChild(img);
+              return wrap;
+            }),
+          );
+        } else {
+          galleryTrack.replaceChildren();
+        }
+      }
+
       if (scrollEl) scrollEl.scrollTop = 0;
     };
 
@@ -199,8 +460,16 @@ const { projects } = Astro.props;
       isOpen = true;
       fillModal(project);
 
+      // Сначала делаем модалку видимой в масштабе 1:1, чтобы Embla корректно измерил ширину
+      sheet.style.transform = "";
       modal.hidden = false;
       document.body.style.overflow = "hidden";
+
+      if (galleryEmbla && currentSlides.length > 0) {
+        galleryEmbla.reInit();
+        galleryEmbla.scrollTo(0, true);
+        syncGalleryUI();
+      }
 
       await Promise.all([
         animate(backdrop, { opacity: [0, 1] }, { duration: 0.25 }),
@@ -255,7 +524,12 @@ const { projects } = Astro.props;
     closeBtn?.addEventListener("click", closeModal);
     backdrop.addEventListener("click", closeModal);
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && isOpen) closeModal();
+      if (!isOpen) return;
+      if (e.key === "Escape") closeModal();
+      if (currentSlides.length > 1) {
+        if (e.key === "ArrowLeft") galleryEmbla?.scrollPrev();
+        if (e.key === "ArrowRight") galleryEmbla?.scrollNext();
+      }
     });
   }
 
@@ -391,6 +665,145 @@ const { projects } = Astro.props;
     color: var(--text-muted);
     font-size: clamp(1rem, 2.2vw, 1.125rem);
     max-width: 68ch;
+  }
+
+  /* Галерея */
+  .gallery-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .gallery-wrap[hidden],
+  .gallery-bar[hidden],
+  .gallery-caption[hidden],
+  .gallery-controls[hidden],
+  .gallery-dots[hidden],
+  .preview-placeholder[hidden] {
+    display: none;
+  }
+
+  .gallery-viewport {
+    overflow: hidden;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    cursor: grab;
+    user-select: none;
+  }
+
+  .gallery-viewport:active {
+    cursor: grabbing;
+  }
+
+  .gallery-track {
+    display: flex;
+  }
+
+  .gallery-track :global(.gallery-slide) {
+    flex: 0 0 100%;
+    min-width: 0;
+    aspect-ratio: 16 / 9;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(
+        circle at 20% 20%,
+        rgba(56, 189, 248, 0.08),
+        transparent 45%
+      ),
+      radial-gradient(
+        circle at 80% 80%,
+        rgba(167, 139, 250, 0.08),
+        transparent 45%
+      ),
+      var(--bg-elevated);
+  }
+
+  .gallery-track :global(.gallery-img) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .gallery-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .gallery-caption {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+
+  .gallery-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-left: auto;
+  }
+
+  .gallery-counter {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .gallery-arrows {
+    display: inline-flex;
+    gap: 0.45rem;
+  }
+
+  .gallery-arrow {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--text);
+    font-size: 1rem;
+    cursor: pointer;
+    transition:
+      border-color 0.2s ease,
+      opacity 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .gallery-arrow:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--surface-hover);
+  }
+
+  .gallery-arrow:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .gallery-dots {
+    display: flex;
+    justify-content: center;
+    gap: 0.45rem;
+  }
+
+  .gallery-dots :global(.gallery-dot) {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background: var(--border-strong);
+    cursor: pointer;
+    transition:
+      width 0.25s ease,
+      background-color 0.25s ease;
+  }
+
+  .gallery-dots :global(.gallery-dot.active) {
+    width: 24px;
+    background: var(--gradient-accent);
   }
 
   .preview-placeholder {

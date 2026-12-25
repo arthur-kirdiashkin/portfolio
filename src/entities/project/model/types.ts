@@ -1,4 +1,12 @@
+import type { ImageMetadata } from "astro";
+
 export type ProjectPlatform = "web" | "mobile";
+
+export interface ProjectScreenshot {
+  image: ImageMetadata;
+  alt: string;
+  caption?: string;
+}
 
 export interface Project {
   id: string;
@@ -10,6 +18,8 @@ export interface Project {
   highlights: string[];
   platform: ProjectPlatform;
   stack: string[];
+  cover?: ImageMetadata;
+  gallery?: ProjectScreenshot[];
   repoUrl?: string;
   demoUrl?: string;
 }
