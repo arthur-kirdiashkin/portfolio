@@ -2,8 +2,11 @@ import type { Project } from "./types";
 
 import akmalGalleryImg from "#shared/ui/assets/images/akmal.jpeg";
 import akmalCover from "#shared/ui/assets/images/akmal-cover.png";
+import ceramicGalleryImg from "#shared/ui/assets/images/ceramic.jpeg";
+import ceramicCover from "#shared/ui/assets/images/ceramic-cover.png";
 import cvetovGalleyImg from "#shared/ui/assets/images/cvetov.jpeg";
 import cvetovCover from "#shared/ui/assets/images/cvetov-cover.jpeg";
+import workoutCover from "#shared/ui/assets/images/workout-cover.jpeg";
 
 export const PROJECTS: Project[] = [
   {
@@ -18,10 +21,10 @@ export const PROJECTS: Project[] = [
     highlights: [
       "Mobile-first вёрстка под трафик из соцсетей и мессенджеров.",
       "Актуальное расписание концертов с автоматическим скрытием прошедших дат и статусами билетов.",
-      "Быстрая загрузка первого экрана и оптимизация графики под пиковые всплески посещаемости.",
+      "Быстрая загрузка первого экрана и оптимизация под пиковые всплески посещаемости.",
     ],
     platform: "web",
-    stack: ["TypeScript", "React", "Vite", "CSS"],
+    stack: ["TypeScript", "Astro", "CSS", "Node.js", "Express"],
     demoUrl: "https://akmalmusic.com/",
     cover: akmalCover,
     gallery: [
@@ -33,40 +36,31 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
-    id: "warehouse-dashboard",
-    title: "Logistics Web Dashboard",
+    id: "ceramic",
+    title: "Магазин керамики",
     description:
-      "Веб-приложение для управления складскими ячейками, фильтрацией и печатью отгрузочных документов.",
+      "Интернет-витрина авторской керамики с каталогом, корзиной и оформлением заявок с отправкой заказа на почту.",
     fullDescription:
-      "Внутренняя система для управления складскими системами хранения: сложная многопараметрическая фильтрация носителей, предпросмотр и генерация печатных форм для отгрузки.",
-    role: "Frontend Developer",
-    year: "2025",
-    highlights: [
-      "Строгая типизация GraphQL-запросов и кэширование состояния через Apollo Client.",
-      "Композитная фильтрация ячеек по множественным привязкам в реальном времени.",
-      "Модуль предпросмотра и печати многостраничных складских ведомостей.",
-    ],
-    platform: "web",
-    stack: ["React", "TypeScript", "GraphQL", "Apollo"],
-    demoUrl: "https://example.com",
-  },
-  {
-    id: "ui-kit-mobile",
-    title: "Adaptive Mobile UI Kit",
-    description:
-      "Набор переиспользуемых компонентов и хуков с поддержкой жестов и синхронизацией клавиатуры.",
-    fullDescription:
-      "Библиотека внутренних UI-примитивов для мобильных приложений: анимированные FAB-меню, модальные окна с блюром, кастомные контролы и хуки для отслеживания несохранённых изменений форм.",
-    role: "Author & Maintainer",
+      "Веб-сайт для презентации и продажи керамических изделий ручной работы. Покупатель может изучить актуальный каталог и архив работ, полистать фотографии каждого изделия, добавить выбранные позиции в корзину и оставить заявку через форму обратной связи — бэкенд на Express собирает состав заказа и отправляет письмо мастеру на почту.",
+    role: "Web-разработка под ключ",
     year: "2026",
     highlights: [
-      "Адаптивное поведение элементов при появлении системной клавиатуры на iOS и Android.",
-      "Плавные переходы без скачков верстки при динамическом изменении списков.",
-      "Изолированная документация и минимальные репродукции для тестирования багов.",
+      "Каталог и архив изделий с фотогалереей внутри карточек, учётом остатков в наличии и поддержкой позиций «По запросу».",
+      "Корзина и форма оформления заказа с серверной обработкой на Node.js + Express и автоматической отправкой писем через Nodemailer.",
+      "Быстрая загрузка на Astro, полная мобильная адаптация с компактной сеткой товаров и переключение светлой/тёмной темы.",
+      "Лаконичный сценарий покупки без лишних шагов регистрации - удобно для небольшого авторского бренда.",
     ],
-    platform: "mobile",
-    stack: ["React Native", "Zustand", "TypeScript", "Reanimated"],
-    repoUrl: "https://github.com/username/ui-kit",
+    platform: "web",
+    stack: ["TypeScript", "Astro", "CSS", "Node.js", "Express", "Nodemailer"],
+    demoUrl: "https://ceramic-lysi-tsvet.ru/",
+    cover: ceramicCover,
+    gallery: [
+      {
+        image: ceramicGalleryImg,
+        alt: "Каталог авторской керамики на компьютере и смартфоне",
+        caption: "Каталог товаров: десктопная и мобильная версии",
+      },
+    ],
   },
   {
     id: "cvetov.ru",
@@ -93,6 +87,31 @@ export const PROJECTS: Project[] = [
       },
     ],
     cover: cvetovCover,
+  },
+  {
+    id: "workout-history",
+    title: "История тренировок",
+    description:
+      "Офлайн-компаньон для спортзала: учёт тренировок, контроль веса и водного баланса, таймер отдыха.",
+    fullDescription:
+      "Кроссплатформенное мобильное приложение под iOS и Android для ведения тренировочного дневника без привязки к интернету. Позволяет фиксировать упражнения, подходы и рабочие веса с опорой на историю прошлых результатов, контролировать похудение или набор массы и следить за водным балансом.",
+    role: "Автор и разработчик",
+    year: "2025",
+    highlights: [
+      "Офлайн-хранилище на SQLite с полным резервным копированием и восстановлением базы вместе с медиафайлами.",
+      "Нативные модули (Swift для iOS и Kotlin для Android) для точного таймера и локальных уведомлений.",
+      "Минималистичный интерфейс, спроектированный под быстрый ввод данных прямо между подходами.",
+      "Дизайн-система Material Design 3 (React Native Paper) с плавными анимациями и упором на производительность.",
+    ],
+    platform: "mobile",
+    stack: [
+      "React Native",
+      "Expo",
+      "TypeScript",
+      "SQLite",
+      "React Native Paper",
+    ],
+    cover: workoutCover,
   },
   {
     id: "origin-fitness",
