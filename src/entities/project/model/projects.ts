@@ -10,6 +10,10 @@ import workoutCover from "#shared/ui/assets/images/workout-cover.jpeg";
 import originCover from "#shared/ui/assets/images/origin-cover.jpeg";
 import vegosCover from "#shared/ui/assets/images/vegos-cover.jpeg";
 import grossFoodCover from "#shared/ui/assets/images/gross-cover.jpeg";
+import prCover from "#shared/ui/assets/images/pr-cover.png";
+import prGalleryImg from "#shared/ui/assets/images/pr.png";
+import dcCover from "#shared/ui/assets/images/dc-cover.png"
+import dcGalleryImg from '#shared/ui/assets/images/dc.png'
 
 export const PROJECTS: Project[] = [
   {
@@ -93,29 +97,54 @@ export const PROJECTS: Project[] = [
     demoUrl: "https://play.google.com/store/apps/details?id=ru.cvetov.app",
   },
   {
-    id: "workout-history",
-    title: "История тренировок",
+    id: "pr-agency",
+    title: "Сайт PR-агентства",
     description:
-      "Офлайн-компаньон для спортзала: учёт тренировок, контроль веса и водного баланса, таймер отдыха.",
+      "Имиджевый сайт для PR-агентства, работающего с артистами и звёздами шоу-бизнеса.",
     fullDescription:
-      "Кроссплатформенное мобильное приложение под iOS и Android для ведения тренировочного дневника без привязки к интернету. Позволяет фиксировать упражнения, подходы и рабочие веса с опорой на историю прошлых результатов, контролировать похудение или набор массы и следить за водным балансом.",
-    role: "Автор и разработчик",
+      "Веб-сайт для презентации PR-агентства, которое специализируется на продвижении артистов, музыкантов и медийных персон. Основной задачей было подчеркнуть статус и стиль команды, наглядно показать ключевых артистов и кейсы, а также упростить связь для брендов, организаторов и СМИ. На текущий момент сайт недоступен в сети, поэтому в портфолио он представлен в виде архивного кейса.",
+    role: "Web-разработка под ключ",
     year: "2025",
     highlights: [
-      "Офлайн-хранилище на SQLite с полным резервным копированием и восстановлением базы вместе с медиафайлами.",
-      "Нативные модули (Swift для iOS и Kotlin для Android) для точного таймера и локальных уведомлений.",
-      "Минималистичный интерфейс, спроектированный под быстрый ввод данных прямо между подходами.",
-      "Дизайн-система Material Design 3 (React Native Paper) с плавными анимациями и упором на производительность.",
+      "Адаптивная вёрстка с акцентом на визуальную подачу и комфортный просмотр со смартфонов.",
+      "Презентация услуг агентства, списка артистов и ключевых кейсов.",
+      "Плавная работа интерфейса на всех устройствах.",
     ],
-    platform: "mobile",
-    stack: [
-      "React Native",
-      "Expo",
-      "TypeScript",
-      "SQLite",
-      "React Native Paper",
+    platform: "web",
+    stack: ["TypeScript", "Astro", "CSS", "Node.js", "Express"],
+    cover: prCover,
+    gallery: [
+      {
+        image: prGalleryImg,
+        alt: "Главный экран сайта PR-агентства",
+        caption: "Первый экран и презентация агентства",
+      },
     ],
-    cover: workoutCover,
+  },
+{
+    id: "debit-and-credit",
+    title: "Сайт бухгалтерии",
+    description:
+      "Архивный сайт-визитка для бухгалтерской компании с формой обратной связи.",
+    fullDescription:
+      "Небольшой сайт для бухгалтерской компании, написанный без фронтенд-фреймворков - на чистом HTML, CSS и JavaScript. Для приёма обращений реализована серверная часть на Node.js и Express с отправкой заявок на почту через Nodemailer. Один из ранних проектов 2023 года, сейчас неактивен.",
+    role: "Web-разработка под ключ",
+    year: "2023",
+    highlights: [
+      "Вёрстка и клиентская часть на чистом HTML, CSS и JavaScript без лишних библиотек.",
+      "Обработка формы обратной связи на Node.js и Express с отправкой писем через Nodemailer.",
+      "Простая и понятная подача информации об услугах компании и контактах.",
+    ],
+    platform: "web",
+    stack: ["HTML", "CSS", "JavaScript", "Node.js", "Express", "Nodemailer"],
+    cover: dcCover,
+    gallery: [
+      {
+        image: dcGalleryImg,
+        alt: "Главный экран сайта бухгалтерской компании",
+        caption: "Первый экран и мобильная версия",
+      },
+    ],
   },
   {
     id: "origin-fitness",
@@ -177,5 +206,30 @@ export const PROJECTS: Project[] = [
     stack: ["Flutter", "Dart", "BLoC", "REST API", "Firebase"],
     demoUrl: "https://www.rustore.ru/catalog/app/com.grossfood.app",
     cover: grossFoodCover,
+  },
+  {
+    id: "workout-history",
+    title: "История тренировок",
+    description:
+      "Офлайн-компаньон для спортзала: учёт тренировок, контроль веса и водного баланса, таймер отдыха.",
+    fullDescription:
+      "Кроссплатформенное мобильное приложение под iOS и Android для ведения тренировочного дневника без привязки к интернету. Позволяет фиксировать упражнения, подходы и рабочие веса с опорой на историю прошлых результатов, контролировать похудение или набор массы и следить за водным балансом.",
+    role: "Автор и разработчик",
+    year: "2025",
+    highlights: [
+      "Офлайн-хранилище на SQLite с полным резервным копированием и восстановлением базы вместе с медиафайлами.",
+      "Нативные модули (Swift для iOS и Kotlin для Android) для точного таймера и локальных уведомлений.",
+      "Минималистичный интерфейс, спроектированный под быстрый ввод данных прямо между подходами.",
+      "Дизайн-система Material Design 3 (React Native Paper) с плавными анимациями и упором на производительность.",
+    ],
+    platform: "mobile",
+    stack: [
+      "React Native",
+      "Expo",
+      "TypeScript",
+      "SQLite",
+      "React Native Paper",
+    ],
+    cover: workoutCover,
   },
 ];

@@ -23,7 +23,6 @@
   --accent-indigo: #6366f1;
   --accent-teal: #2dd4bf;
 
-  /* Бейджи и капсулы с читаемым контрастом */
   --badge-default-bg: rgba(148, 163, 184, 0.12);
   --badge-web-bg: rgba(56, 189, 248, 0.14);
   --badge-web-border: rgba(56, 189, 248, 0.32);
@@ -37,7 +36,6 @@
   --badge-teal-border: rgba(45, 212, 191, 0.32);
   --badge-teal-text: #99f6e4;
 
-  /* Градиенты и свечения */
   --gradient-accent: linear-gradient(
     135deg,
     #38bdf8 0%,

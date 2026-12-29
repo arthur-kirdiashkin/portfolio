@@ -20,7 +20,20 @@ import { ProjectFilter } from "#features/project-filter";
             data-slider-prev
             data-motion-btn
           >
-            ←
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M19 12H5" />
+              <path d="m12 19-7-7 7-7" />
+            </svg>
           </button>
           <button
             type="button"
@@ -29,7 +42,20 @@ import { ProjectFilter } from "#features/project-filter";
             data-slider-next
             data-motion-btn
           >
-            →
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
           </button>
         </div>
       </div>
@@ -130,7 +156,6 @@ import { ProjectFilter } from "#features/project-filter";
         embla.on("reInit", syncControls);
         syncControls();
 
-        // Фильтрация с плавным fade и пересчётом слайдера
         section.addEventListener("project-filter-change", async (event) => {
           const { platform } = (event as CustomEvent<{ platform: string }>)
             .detail;
@@ -151,7 +176,6 @@ import { ProjectFilter } from "#features/project-filter";
           animate(track, { opacity: [0, 1] }, { duration: 0.22 });
         });
 
-        // Отличаем клик от свайпа без устаревшего embla.clickAllowed()
         let startX = 0;
         let startY = 0;
         let wasDragged = false;
@@ -170,6 +194,8 @@ import { ProjectFilter } from "#features/project-filter";
             wasDragged = true;
           }
         });
+
+        track.addEventListener("dragstart", (e) => e.preventDefault());
 
         track.addEventListener("click", (event) => {
           if (event.detail > 0 && wasDragged) return;
@@ -222,13 +248,16 @@ import { ProjectFilter } from "#features/project-filter";
   }
 
   .arrow-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
     width: 44px;
     height: 44px;
     border-radius: 10px;
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--text);
-    font-size: 1.05rem;
     cursor: pointer;
     transition:
       border-color 0.2s ease,
@@ -251,6 +280,14 @@ import { ProjectFilter } from "#features/project-filter";
     cursor: grab;
     margin-inline: -4px;
     padding: 4px;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .embla :global(img),
+  .embla :global(a) {
+    -webkit-user-drag: none;
   }
 
   .embla:active {
