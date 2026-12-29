@@ -9,6 +9,7 @@ import cvetovCover from "#shared/ui/assets/images/cvetov-cover.jpeg";
 import workoutCover from "#shared/ui/assets/images/workout-cover.jpeg";
 import originCover from "#shared/ui/assets/images/origin-cover.jpeg";
 import vegosCover from "#shared/ui/assets/images/vegos-cover.jpeg";
+import grossFoodCover from "#shared/ui/assets/images/gross-cover.jpeg";
 
 export const PROJECTS: Project[] = [
   {
@@ -156,5 +157,25 @@ export const PROJECTS: Project[] = [
     stack: ["Flutter", "Dart", "BLoC", "REST API", "Firebase"],
     demoUrl: "https://play.google.com/store/apps/details?id=com.vegosm.ru",
     cover: vegosCover,
+  },
+  {
+    id: "gross-food",
+    title: "Гросс Фуд",
+    description:
+      "Участие в разработке мобильного приложения для заказа продуктов питания с каталогом, бонусной картой и историей заказов.",
+    fullDescription:
+      "Работа в составе команды разработки над клиентским мобильным приложением для сервиса поставки продуктов питания «Гросс Фуд»: авторизация для частных и корпоративных клиентов, каталог продукции, корзина с промокодами, бонусная система и отслеживание истории заказов.",
+    role: "Mobile Developer (в составе команды)",
+    year: "2025",
+    highlights: [
+      "Разработка и поддержка клиентских экранов мобильного приложения на Flutter для iOS и Android.",
+      "Реализация каталога продуктов питания, корзины с расчётом скидок и применением промокодов.",
+      "Экран истории заказов с возможностью быстрого просмотра состава и статусов прошлых покупок.",
+      "Интеграция авторизации (по телефону, email или ИНН для юрлиц) и отображения бонусной карты с кэшбэком.",
+    ],
+    platform: "mobile",
+    stack: ["Flutter", "Dart", "BLoC", "REST API", "Firebase"],
+    demoUrl: "https://www.rustore.ru/catalog/app/com.grossfood.app",
+    cover: grossFoodCover,
   },
 ];
