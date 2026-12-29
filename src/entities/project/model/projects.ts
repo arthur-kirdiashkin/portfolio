@@ -7,6 +7,8 @@ import ceramicCover from "#shared/ui/assets/images/ceramic-cover.png";
 import cvetovGalleyImg from "#shared/ui/assets/images/cvetov.jpeg";
 import cvetovCover from "#shared/ui/assets/images/cvetov-cover.jpeg";
 import workoutCover from "#shared/ui/assets/images/workout-cover.jpeg";
+import originCover from "#shared/ui/assets/images/origin-cover.jpeg";
+import vegosCover from "#shared/ui/assets/images/vegos-cover.jpeg";
 
 export const PROJECTS: Project[] = [
   {
@@ -87,6 +89,7 @@ export const PROJECTS: Project[] = [
       },
     ],
     cover: cvetovCover,
+    demoUrl: "https://play.google.com/store/apps/details?id=ru.cvetov.app",
   },
   {
     id: "workout-history",
@@ -130,5 +133,28 @@ export const PROJECTS: Project[] = [
     ],
     platform: "mobile",
     stack: ["Flutter", "Dart", "BLoC", "REST API", "Firebase"],
+    demoUrl:
+      "https://play.google.com/store/apps/details?id=com.originfitness.origin",
+    cover: originCover,
+  },
+  {
+    id: "vegos-m",
+    title: "Вегос-М",
+    description:
+      "Участие в разработке мобильного приложения для сети магазинов товаров для дома, стройки и ремонта с удобным каталогом и онлайн-заказом.",
+    fullDescription:
+      "Работа в составе команды разработки над клиентским мобильным приложением для сети гипермаркетов «Вегос-М»: навигация по крупному каталогу инструментов, стройматериалов и товаров для дома, карточки товаров с характеристиками, корзина и оформление доставки или самовывоза.",
+    role: "Mobile Developer (в составе команды)",
+    year: "2025",
+    highlights: [
+      "Разработка и поддержка клиентских экранов мобильного приложения на Flutter для iOS и Android.",
+      "Реализация удобного каталога с категориями, поиском и карточками товаров (описание, характеристики, наличие, цены).",
+      "Работа с корзиной и сценариями оформления заказа с выбором доставки или самовывоза из магазина.",
+      "Интеграция мобильного клиента с серверным API, синхронизация ассортимента и статусов заказов.",
+    ],
+    platform: "mobile",
+    stack: ["Flutter", "Dart", "BLoC", "REST API", "Firebase"],
+    demoUrl: "https://play.google.com/store/apps/details?id=com.vegosm.ru",
+    cover: vegosCover,
   },
 ];
